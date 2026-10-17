@@ -18,15 +18,15 @@ public class Driver extends Person implements IDriver {
 
     public void setVehiclePlate(String vehiclePlate) {
         if (vehiclePlate == null || vehiclePlate.length() != 7)
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Vehicle plate must not be null and must contain exactly 7 characters.");
 
         for (int i = 0; i < 3; i++)
             if (!Character.isUpperCase(vehiclePlate.charAt(i)) || !Character.isLetter(vehiclePlate.charAt(i)))
-                throw new IllegalArgumentException();
+                throw new IllegalArgumentException("First 3 characters must be uppercase letters.");
 
         for (int i = 3; i < 7; i++)
             if (!Character.isDigit(vehiclePlate.charAt(i)))
-                throw new IllegalArgumentException();
+                throw new IllegalArgumentException("Last 4 characters must be digits.");
 
         this.vehiclePlate = vehiclePlate;
     }

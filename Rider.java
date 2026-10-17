@@ -15,7 +15,14 @@ public class Rider extends Person implements IRider {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        for (int i = 0; i < email.length(); i++) {
+            if (email.charAt(i) == '@') {
+                this.email = email;
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Email must contain '@' character.");
+        
     }
 
     public String getHomeCity() {
