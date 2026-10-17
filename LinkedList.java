@@ -19,11 +19,11 @@ public class LinkedList<T> implements List<T> {
         return false;
     }
 
-    public void findfirst() {
+    public void findFirst() {
         current = head;
     }
 
-    public void findnext() {
+    public void findNext() {
         current = current.next;
     }
 
