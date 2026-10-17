@@ -16,7 +16,7 @@ public abstract class Person implements IPerson {
         return id;
     }
 
-    public String getName() {
+    public String getName() { //Testing...
         return name;
     }
 
