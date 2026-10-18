@@ -3,7 +3,7 @@ public class DateTime implements IDateTime{
 
    public DateTime(int y, int m, int d, int h, int min){
     if (y < 2000 || y > 3000)
-        throw new IllegalArgumentException("Year must be 4 digits.")
+        throw new IllegalArgumentException("Year must be 4 digits.");
     if(m < 1 || m > 12)
         throw new IllegalArgumentException("Month must be between 1 and 12.");
     if (d < 1 || d > 31)
@@ -41,31 +41,19 @@ public class DateTime implements IDateTime{
     }
     
     public String format(){
-        return ("%d/%d/%d %d:%d", month, day, year, hour, minute)
+        return String.format("%d/%d/%d %d:%d", month, day, year, hour, minute);
     }
 
     public int compareTo(IDateTime other){
-        if (year < other.getYear())
-            return -1;
-        else if (year == other.getYear()){
-            if (month < other.getMonth())
-                return -1;
-            else if (month == other.getMonth()){
-                if (day < other.getDay())
-                    return -1;
-                else if (day == other.getDay()){
-                    if (hour < other.getHour())
-                        return -1;
-                    else if (hour == other.getHour()){
-                        return minute - other.getMinute();
-                    } else 
-                        return 1;
-                } else
-                    return 1;
-            } else
-                return 1;
-        } else
-            return 1;
+        if (year != other.getYear())
+            return year - other.getYear();
+        if (month != other.getMonth())
+            return month - other.getMonth();
+        if (day != other.getDay())
+            return day - other.getDay();
+        if (hour != other.getHour())
+            return hour - other.getHour();
+        return minute - other.getMinute();
     }
 
 }
