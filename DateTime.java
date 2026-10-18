@@ -3,7 +3,7 @@ public class DateTime implements IDateTime{
 
    public DateTime(int y, int m, int d, int h, int min){
     if (y < 2000 || y > 3000)
-        throw new IllegalArgumentException("Year must be 4 digits.")
+        throw new IllegalArgumentException("Year must be 4 digits.");
     if(m < 1 || m > 12)
         throw new IllegalArgumentException("Month must be between 1 and 12.");
     if (d < 1 || d > 31)
@@ -41,7 +41,7 @@ public class DateTime implements IDateTime{
     }
     
     public String format(){
-        return ("%d/%d/%d %d:%d", month, day, year, hour, minute)
+        return String.format("%d/%d/%d %d:%d", month, day, year, hour, minute);
     }
 
     public int compareTo(IDateTime other){
