@@ -35,7 +35,7 @@ public class Rider extends Person implements IRider {
     }
 
     @Override
-    public int compareTo(IRider other) // CHECK IF 1 OR OTHER VALUE
+    public int compareTo(IRider other) // CHECK IF 1 OR OTHER VALUE WITH MAIN
     {
         int otherId = other.getId();
         if (this.getId() > otherId)
