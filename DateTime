@@ -45,27 +45,15 @@ public class DateTime implements IDateTime{
     }
 
     public int compareTo(IDateTime other){
-        if (year < other.getYear())
-            return -1;
-        else if (year == other.getYear()){
-            if (month < other.getMonth())
-                return -1;
-            else if (month == other.getMonth()){
-                if (day < other.getDay())
-                    return -1;
-                else if (day == other.getDay()){
-                    if (hour < other.getHour())
-                        return -1;
-                    else if (hour == other.getHour()){
-                        return minute - other.getMinute();
-                    } else 
-                        return 1;
-                } else
-                    return 1;
-            } else
-                return 1;
-        } else
-            return 1;
+        if (year != other.getYear())
+            return year - other.getYear();
+        if (month != other.getMonth())
+            return month - other.getMonth();
+        if (day != other.getDay())
+            return day - other.getDay();
+        if (hour != other.getHour())
+            return hour - other.getHour();
+        return minute - other.getMinute();
     }
 
 }
