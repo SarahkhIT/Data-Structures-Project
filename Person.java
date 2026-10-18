@@ -31,11 +31,11 @@ public abstract class Person implements IPerson {
     public void setPhoneNumber(String phoneNumber) {
         if (phoneNumber == null || phoneNumber.length() != 10 || phoneNumber.charAt(0) == '+'
                 || phoneNumber.charAt(0) == '-')
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Phone number must not be null and must contain exactly 10 digits.");
         try {
-            long number = Long.parseLong(phoneNumber);
+            Long.parseLong(phoneNumber);
         } catch (NumberFormatException exception) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Phone number must contain only digits.");
         }
         phoneNo = phoneNumber;
     }
