@@ -19,43 +19,43 @@ public abstract class Ride implements IRide {
         this.dropoffTime = dropoffTime;
     }
 
-    public int getRideId() {
+    public int getRideId(){
         return rideId;
     }
 
-    public String getPickupLocation() {
+    public String getPickupLocation(){
         return pickupLocation;
     }
 
-    public void setPickupLocation(String pickupLocation) {
+    public void setPickupLocation(String pickupLocation){
         this.pickupLocation = pickupLocation;
     }
 
-    public String getDropoffLocation() {
+    public String getDropoffLocation(){
         return dropoffLocation;
     }
 
-    public void setDropoffLocation(String dropoffLocation) {
+    public void setDropoffLocation(String dropoffLocation){
         this.dropoffLocation = dropoffLocation;
     }
 
-    public IDateTime getPickupTime() {
+    public IDateTime getPickupTime(){
         return pickupTime;
     }
 
-    public IDateTime getDropoffTime() {
+    public IDateTime getDropoffTime(){
         return dropoffTime;
     }
 
-    public IDriver getDriver() {
+    public IDriver getDriver(){
         return driver;
     }
 
-    public void setDriver(IDriver driver) {
+    public void setDriver(IDriver driver){
         this.driver = driver;
     }
 
-    public int compareTo(IRide other) {
+    public int compareTo(IRide other){
         return this.pickupLocation.compareTo(other.getPickupLocation());
     }
     
