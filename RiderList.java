@@ -6,9 +6,8 @@ public class RiderList implements IRiderList {
     private int size;
 
     public RiderList(){
-        this.head = null;
-        this.current = null;
-        this.size = 0;
+        head = current = null;
+        size = 0;
     }
 
     public boolean add(IRider rider){
