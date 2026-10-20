@@ -31,7 +31,7 @@ public class LinkedList<T> implements List<T> {
         return current.data;
     }
 
-    public void update(T val) {
+    public void update(T val){
         current.data = val;
     }
 

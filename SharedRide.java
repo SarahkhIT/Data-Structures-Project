@@ -10,44 +10,70 @@ public class SharedRide extends Ride implements ISharedRide {
         return participants;
     }
 
-    public boolean addParticipant(IRider rider){
-        if (rider == null) {
+    public boolean addParticipant(IRider rider){  
+        if (rider == null || hasRider(rider.getId()))
             return false;
-        }
-        return participants.add(rider);
+
+        participants.findFirst();
+        participants.insert(rider);
+        return true;
     }
 
     public boolean removeParticipantById(int riderId) {
-        for (int i = 0; i < participants.size(); i++) {
-            IRider currentRider = participants.get(i);
-            if (currentRider.getId() == riderId) {
-                participants.remove(i);
+        participants.findFirst();
+        IRider currentRider = participants.retrieve();
+        while (currentRider != null){
+            if (currentRider.getId() == riderId){
+                participants.remove();
                 return true;
             }
+            participants.findNext();
+            currentRider = participants.retrieve();
         }
         return false;
     }
 
     public boolean isEmpty() {
-        return participants.size() == 0;
+        participants.findFirst();
+        return participants.retrieve() == null;
     }
 
     public boolean hasRider(int riderId) {
-        for (int i = 0; i < participants.size(); i++) {
-            if (participants.get(i).getId() == riderId) {
+        if (participants.empty())
+            return false;
+
+        participants.findFirst();
+        IRider currentRider = participants.retrieve();
+        
+        while (currentRider != null) {
+            if (currentRider.getId() == riderId) {
                 return true;
             }
+            participants.findNext();
+            currentRider = participants.retrieve();
         }
         return false;
     }
 
+    @Override
     public String toString() {
         String driverInfo = (getDriver() != null) ? (getDriver().getId() + "") : "None";
 
-        return String.format("SharedRide [ID: %d, Pickup: %s (%s), Dropoff: %s (%s), Driver ID: %s, Participants: %d]", 
+        int participantCount = 0;
+        if (!participants.empty()) {
+            participants.findFirst();
+            participantCount++; // Count the first node
+            
+            while (!participants.last()) {
+                participants.findNext();
+                participantCount++; // Count each subsequent node
+            }
+        }
+
+        return String.format("SharedRide ID: %d, Pickup: %s (%s), Dropoff: %s (%s), Driver ID: %s, Participants: %d", 
                              getRideId(), 
                              getPickupLocation(), getPickupTime().format(), 
                              getDropoffLocation(), getDropoffTime().format(), 
-                             driverInfo, getParticipants().size());
+                             driverInfo, participantCount);
     }
 }
