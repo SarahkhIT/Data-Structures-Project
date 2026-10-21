@@ -156,7 +156,8 @@ public class DriverList{
                 p.next = q.next;
                 if(q.next == null)
                     current = head;
-                current = q.next;
+                else
+                    current = q.next; 
               }
               size--;
               return true;
@@ -218,14 +219,17 @@ public class DriverList{
                     p.next = q.next;
                     if (q.next == null)
                         current = head;
-                    current = q.next;
+                    else
+                        current = q.next;
                 }
                 count++;
                 size--;
                 q = q.next;
             }
-            p = q;
-            q = q.next;
+            else {
+                p = q;
+                q = q.next;
+            }
         }
         return count;
     }
