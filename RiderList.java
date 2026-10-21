@@ -73,18 +73,24 @@ public class RiderList implements IRiderList {
 
     public LinkedList<IRider> findByName(String fullName) {
         LinkedList<IRider> matches = new LinkedList<IRider>();
-        current = head;
+        if (head == null)
+            return matches;
 
+        current = head;
         while (current != null) {
             if (current.data.getName().equalsIgnoreCase(fullName)) 
                 matches.insert(current.data);
             current = current.next;
         }
+
         current = head;
         return matches;
     }
 
     public IRider findByEmail(String email) {
+        if (head == null)
+            return null;
+        
         Node<IRider> temp = current;
         current = head;
 
@@ -99,8 +105,10 @@ public class RiderList implements IRiderList {
 
     public LinkedList<IRider> findByHomeCity(String homeCity) {
         LinkedList<IRider> matches = new LinkedList<IRider>();
-        current = head;
+        if (head == null)
+            return matches;
 
+        current = head;
         while (current != null){
             if (current.data.getHomeCity().equalsIgnoreCase(homeCity)) 
                 matches.insert(current.data);
@@ -180,6 +188,9 @@ public class RiderList implements IRiderList {
     }
 
     public int removeByName(String fullName){
+        if (head == null)
+            return 0;
+
         int count = 0;
         Node<IRider> p = null;
         Node<IRider> q = head;
@@ -210,6 +221,9 @@ public class RiderList implements IRiderList {
     }
 
     public int removeByHomeCity(String homeCity) {
+        if (head == null)
+            return 0;
+        
         int count = 0;
         Node<IRider> p = null;
         Node<IRider> q = head;
