@@ -1,0 +1,281 @@
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Scanner;
+
+public class RideSharingSystem implements IRideSharingSystem {
+
+    private IRiderList riderList;
+    private IDriverList driverList;
+    private IRideList rideList;
+
+    public RideSharingSystem() {
+        riderList = new RiderList();
+        driverList = new DriverList();
+        rideList = new RideList();
+    }
+
+    public boolean addRider(IRider rider) {
+        if (rider == null)
+            return false;
+        return riderList.addRider(rider);
+    }
+
+    public boolean removeRider(int riderId) {
+        if (riderList == null)
+            return false;
+        return riderList.removeRider(riderId);
+    }
+
+    public IRider searchRiderById(int riderId) {
+        if (riderList == null)
+            return null;
+        return riderList.findRiderById(riderId);
+    }
+
+    public IRider searchRiderByEmail(String email) {
+        if (riderList == null)
+            return null;
+        return riderList.searchByEmail(email);
+    }
+
+    public boolean addDriver(IDriver driver) {
+        if (driver == null)
+            return false;
+        return driverList.addDriver(driver);
+    }
+
+    public boolean removeDriver(int driverId) {
+        if (driverList == null)
+            return false;
+        return driverList.removeDriver(driverId);
+    }
+
+    public IDriver searchDriverById(int driverId) {
+        if (driverList == null)
+            return null;
+        return driverList.findDriverById(driverId);
+    }
+
+    public IDriver searchDriverByVehiclePlate(String vehiclePlate) {
+        if (driverList == null)
+            return null;
+        return driverList.searchByVehiclePlate(vehiclePlate);
+    }
+
+    public LinkedList<IRider> getAllRiders() {
+        return riderList.getAllRiders();
+    }
+
+    public LinkedList<IDriver> getAllDrivers() {
+        return driverList.getAllDrivers();
+    }
+
+    public LinkedList<IRide> getAllRidesAlphabetically() {
+        return rideList.getAllAlphabetically();
+    }
+
+    public LinkedList<IRider> searchRidersByHomeCity(String city) {
+        return riderList.searchByHomeCity(city);
+    }
+
+    public LinkedList<IRider> searchRidersByName(String name) {
+        return riderList.searchByName(name);
+    }
+
+    public LinkedList<IDriver> searchDriversByVehicleType(VehicleType vehicleType) {
+        return driverList.searchByVehicleType(vehicleType);
+    }
+
+    public LinkedList<IRide> searchRidesByPickupLocation(String pickupLocation) {
+        return rideList.findByPickupLocation(pickupLocation);
+    }
+
+    public LinkedList<IRide> searchRidesByRiderName(String riderFullName) {
+        return rideList.findByRiderName(riderFullName);
+    }
+
+    public LinkedList<IRider> getSharedRideParticipants(String pickupLocation) {
+        LinkedList<IRide> ridesAtLoc = rideList.findByPickupLocation(pickupLocation);
+        LinkedList<IRider> participants = new LinkedList<>();
+
+        if (ridesAtLoc == null || ridesAtLoc.empty()) {
+            return participants;
+        }
+
+        ridesAtLoc.findFirst();
+        while (true) {
+            IRide currentRide = ridesAtLoc.retrieve();
+            if (currentRide instanceof ISharedRide) {
+                ISharedRide sharedRide = (ISharedRide) currentRide;
+                LinkedList<IRider> rideParticipants = sharedRide.getParticipants();
+
+                if (rideParticipants != null && !rideParticipants.empty()) {
+                    rideParticipants.findFirst();
+                    while (true) {
+                        IRider rider = rideParticipants.retrieve();
+                        if (rider != null) {
+                            participants.insert(rider);
+                        }
+                        if (rideParticipants.last()) {
+                            break;
+                        }
+                        rideParticipants.findNext();
+                    }
+                }
+            }
+            if (ridesAtLoc.last()) {
+                break;
+            }
+            ridesAtLoc.findNext();
+        }
+        return participants;
+    }
+
+    public boolean schedulePrivateRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
+                                        String dropoffLocation, int riderId, int driverId) {
+        IRider rider = riderList.findRiderById(riderId);
+        IDriver driver = driverList.findDriverById(driverId);
+
+        if (rider == null || driver == null) {
+            return false;
+        }
+
+        int newRideId = rideList.size() + 1;
+        IPrivateRide privateRide = new PrivateRide(newRideId, pickupLocation, pickupTime, dropoffTime, dropoffLocation, driver, rider);
+        return rideList.addRide(privateRide);
+    }
+
+    public boolean scheduleSharedRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
+                                       String dropoffLocation, int[] riderIds, int driverId) {
+        if (riderIds == null || riderIds.length == 0) {
+            return false;
+        }
+
+        IDriver driver = driverList.findDriverById(driverId);
+        if (driver == null) {
+            return false;
+        }
+
+        LinkedList<IRider> participants = new LinkedList<>();
+        for (int i = 0; i < riderIds.length; i++) {
+            IRider rider = riderList.findRiderById(riderIds[i]);
+            if (rider == null) {
+                return false;
+            }
+            participants.insert(rider);
+        }
+
+        int newRideId = rideList.size() + 1;
+        ISharedRide sharedRide = new SharedRide(newRideId, pickupLocation, pickupTime, dropoffTime, dropoffLocation, driver, participants);
+        return rideList.addRide(sharedRide);
+    }
+
+    public boolean loadRidersFromCSV(String filename) {
+        try {
+            File file = new File(filename);
+            Scanner scanner = new Scanner(file);
+
+            if (scanner.hasNextLine()) {
+                scanner.nextLine();
+            }
+
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine().trim();
+                if (line.length() == 0) continue;
+
+                String[] data = line.split(",");
+                if (data.length >= 5) {
+                    int id = Integer.parseInt(data[0].trim());
+                    String name = data[1].trim();
+                    String phone = data[2].trim();
+                    String email = data[3].trim();
+                    String city = data[4].trim();
+
+                    Rider rider = new Rider(id, name, phone, email, city);
+                    addRider(rider);
+                }
+            }
+            scanner.close();
+            return true;
+        } catch (FileNotFoundException e) {
+            System.out.println("File not found: " + filename);
+            return false;
+        }
+    }
+
+    public boolean loadDriversFromCSV(String filename) {
+        try {
+            File file = new File(filename);
+            Scanner scanner = new Scanner(file);
+
+            if (scanner.hasNextLine()) {
+                scanner.nextLine();
+            }
+
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine().trim();
+                if (line.length() == 0) continue;
+
+                String[] data = line.split(",");
+                if (data.length >= 5) {
+                    int id = Integer.parseInt(data[0].trim());
+                    String name = data[1].trim();
+                    String phone = data[2].trim();
+                    String plate = data[3].trim();
+                    VehicleType vt = VehicleType.valueOf(data[4].trim().toUpperCase());
+
+                    Driver driver = new Driver(id, name, phone, plate, vt);
+                    addDriver(driver);
+                }
+            }
+            scanner.close();
+            return true;
+        } catch (FileNotFoundException e) {
+            System.out.println("File not found: " + filename);
+            return false;
+        }
+    }
+
+    public boolean loadRidesFromCSV(String filename) {
+        try {
+            File file = new File(filename);
+            Scanner scanner = new Scanner(file);
+
+            if (scanner.hasNextLine()) {
+                scanner.nextLine();
+            }
+
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine().trim();
+                if (line.length() == 0) continue;
+
+                String[] data = line.split(",");
+                if (data.length >= 8) {
+                    String type = data[0].trim();
+                    String pLoc = data[1].trim();
+                    IDateTime pTime = DateTime.parse(data[2].trim());
+                    IDateTime dTime = DateTime.parse(data[3].trim());
+                    String dLoc = data[4].trim();
+                    int driverId = Integer.parseInt(data[5].trim());
+
+                    if (type.equalsIgnoreCase("PRIVATE")) {
+                        int riderId = Integer.parseInt(data[6].trim());
+                        schedulePrivateRide(pLoc, pTime, dTime, dLoc, riderId, driverId);
+                    } else if (type.equalsIgnoreCase("SHARED")) {
+                        String[] rIdsStr = data[7].trim().split(";");
+                        int[] rIds = new int[rIdsStr.length];
+                        for (int i = 0; i < rIdsStr.length; i++) {
+                            rIds[i] = Integer.parseInt(rIdsStr[i].trim());
+                        }
+                        scheduleSharedRide(pLoc, pTime, dTime, dLoc, rIds, driverId);
+                    }
+                }
+            }
+            scanner.close();
+            return true;
+        } catch (FileNotFoundException e) {
+            System.out.println("File not found: " + filename);
+            return false;
+        }
+    }
+}
