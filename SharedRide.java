@@ -55,7 +55,6 @@ public class SharedRide extends Ride implements ISharedRide {
         return false;
     }
 
-    @Override
     public String toString() {
         String driverInfo = (getDriver() != null) ? (getDriver().getId() + "") : "None";
 

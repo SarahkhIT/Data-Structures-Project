@@ -14,7 +14,6 @@ public class PrivateRide extends Ride implements IPrivateRide{
         this.rider = rider;
     }
 
-    @Override
     public boolean hasRider(int riderId){
         return this.rider != null && this.rider.getId() == riderId;
     }

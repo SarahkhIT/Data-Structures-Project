@@ -2,16 +2,27 @@ public class DateTime implements IDateTime{
    private final int year, month, day, hour, minute;
 
    public DateTime(int y, int m, int d, int h, int min){
-    if (y < 2000 || y > 3000)
-        throw new IllegalArgumentException("Year must be 4 digits.");
+    if (y < 2020 || y > 2999)
+        throw new IllegalArgumentException("Year must be between 2020 and 2999.");
     if(m < 1 || m > 12)
         throw new IllegalArgumentException("Month must be between 1 and 12.");
-    if (d < 1 || d > 31)
-        throw new IllegalArgumentException("Days must be between 1 and 31.");
+
+    int maxDays;
+    if(m == 1 || m == 3 || m == 5 || m == 7 || m == 8 || m == 10 || m == 12)
+        maxDays = 31;
+    else if (m == 4 || m == 6 || m == 9 || m == 11)
+        maxDays = 30;
+    else{
+        boolean leapYear = (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
+        maxDays = leapYear ? 29:28;
+    }
+    
+    if (d < 1 || d  >  maxDays)
+        throw new IllegalArgumentException("Days must be between 1 and " + maxDays + ".");
     if (h < 0 || h > 23)
-        throw new IllegalArgumentException("Days must be between 0 and 23.");
-    if (min < 0 || h > 59)
-        throw new IllegalArgumentException("Days must be between 0 and 59.");
+        throw new IllegalArgumentException("Hours must be between 0 and 23.");
+    if (min < 0 || min > 59)
+        throw new IllegalArgumentException("Minutes must be between 0 and 59.");
 
     year = y;
     month = m;
