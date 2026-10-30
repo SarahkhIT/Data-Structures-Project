@@ -6,7 +6,7 @@ public class Rider extends Person implements IRider {
 
     public Rider(int id, String name, String phoneNo, LinkedList<IRide> rideHistory, String email, String homeCity) {
         super(id, name, phoneNo, rideHistory);
-        this.email = email;
+        setEmail(email);
         this.homeCity = homeCity;
     }
 
@@ -35,7 +35,7 @@ public class Rider extends Person implements IRider {
     }
 
     @Override
-    public int compareTo(IRider other) // CHECK IF 1 OR OTHER VALUE WITH MAIN
+    public int compareTo(IRider other) 
     {
         int otherId = other.getId();
         if (this.getId() > otherId)
