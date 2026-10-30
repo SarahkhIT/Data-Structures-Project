@@ -62,6 +62,7 @@ public class LinkedList<T> implements List<T> {
             current = head;
         else
             current = current.next;
+        count--;
     }
 
     public int size() {
