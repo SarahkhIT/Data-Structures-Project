@@ -67,4 +67,18 @@ public class DateTime implements IDateTime{
         return minute - other.getMinute();
     }
 
+    public static DateTime parse(String dateTime){
+        String[] parts = dateTime.trim().split(" ");
+        String[] date = parts[0].split("/");
+        String[] time = parts[1].split(":");
+
+        int month = Integer.parseInt(date[0]);
+        int day = Integer.parseInt(date[1]);
+        int year = Integer.parseInt(date[2]);
+
+        int hour = Integer.parseInt(time[0]);
+        int minute = Integer.parseInt(time[1]);
+
+        return new DateTime(year, month, day, hour, minute);
+    }
 }
