@@ -38,7 +38,7 @@ public class Driver extends Person implements IDriver {
     public void setVehicleType(VehicleType vehicleType) {
         this.vehicleType = vehicleType;
     }
-// Compares this driver with another driver based on driver ID, returning a negative integer, zero, or a positive integer as this driver's ID is less than, equal to, or greater than the other driver's ID
+// Compares this driver with another driver based on driver ID, returning a negative integer, zero, or a positive integer as this driver's ID is less than, equal to, or greater than the other driver's ID, respectively
     @Override
     public int compareTo(IDriver other) { 
         int otherId = other.getId();

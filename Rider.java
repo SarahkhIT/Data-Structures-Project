@@ -33,7 +33,7 @@ public class Rider extends Person implements IRider {
     public void setHomeCity(String homeCity) {
         this.homeCity = homeCity;
     }
-// Compares this rider with another rider based on rider ID, returning a negative integer, zero, or a positive integer as this rider's ID is less than, equal to, or greater than the other rider's ID
+// Compares this rider with another rider based on rider ID, returning a negative integer, zero, or a positive integer as this rider's ID is less than, equal to, or greater than the other rider's ID, respectively
     @Override
     public int compareTo(IRider other) 
     {
