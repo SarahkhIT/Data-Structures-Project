@@ -26,7 +26,6 @@ public class PrivateRide extends Ride implements IPrivateRide{
                              getRideId(), 
                              getPickupLocation(), getPickupTime().format(), 
                              getDropoffLocation(), getDropoffTime().format(), 
-                             driverInfo, 
-                             riderInfo);
+                             driverInfo, riderInfo);
     }
 }

@@ -1,9 +1,11 @@
 public class SharedRide extends Ride implements ISharedRide {   
     private LinkedList<IRider> participants;
+    private int participantCount;
 
     public SharedRide(String pickupLocation, String dropoffLocation, IDateTime pickupTime, IDateTime dropoffTime){
         super(pickupLocation, dropoffLocation, pickupTime, dropoffTime);
-        this.participants = new LinkedList<IRider>(); 
+        participants = new LinkedList<IRider>(); 
+        participantCount = 0;
     }
 
     public LinkedList<IRider> getParticipants(){
@@ -16,6 +18,7 @@ public class SharedRide extends Ride implements ISharedRide {
 
         participants.findFirst();
         participants.insert(rider);
+        participantCount++;
         return true;
     }
 
@@ -25,6 +28,7 @@ public class SharedRide extends Ride implements ISharedRide {
         while (currentRider != null){
             if (currentRider.getId() == riderId){
                 participants.remove();
+                participantCount--;
                 return true;
             }
             participants.findNext();
@@ -57,17 +61,6 @@ public class SharedRide extends Ride implements ISharedRide {
 
     public String toString() {
         String driverInfo = (getDriver() != null) ? (getDriver().getId() + "") : "None";
-
-        int participantCount = 0;
-        if (!participants.empty()) {
-            participants.findFirst();
-            participantCount++; //count the first node
-            
-            while (!participants.last()) {
-                participants.findNext();
-                participantCount++; //count each subsequent node
-            }
-        }
 
         return String.format("SharedRide ID: %d, Pickup: %s (%s), Dropoff: %s (%s), Driver ID: %s, Participants: %d", 
                              getRideId(), 
