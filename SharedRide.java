@@ -61,11 +61,11 @@ public class SharedRide extends Ride implements ISharedRide {
         int participantCount = 0;
         if (!participants.empty()) {
             participants.findFirst();
-            participantCount++; // Count the first node
+            participantCount++; //count the first node
             
             while (!participants.last()) {
                 participants.findNext();
-                participantCount++; // Count each subsequent node
+                participantCount++; //count each subsequent node
             }
         }
 
