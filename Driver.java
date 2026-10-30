@@ -40,7 +40,7 @@ public class Driver extends Person implements IDriver {
     }
 
     @Override
-    public int compareTo(IDriver other) { // CHECK IF 1 OR OTHER VALUE WITH MAIN
+    public int compareTo(IDriver other) { 
         int otherId = other.getId();
         if (this.getId() > otherId)
             return 1;
