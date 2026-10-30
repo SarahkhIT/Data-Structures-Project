@@ -1,4 +1,4 @@
-public class DriverList{
+public class DriverList implements IDriverList{
     Node<IDriver> head;
     Node<IDriver> current;
     private int size;
@@ -44,9 +44,29 @@ public class DriverList{
 
         temp.next = current.next;
         current.next = temp;
-        current = temp; // Update cursor to the newly added node
+        current = temp; //update cursor to the newly added node
         size++;
         return true;
+    }
+
+    public IDriver findById(int driverId){
+        if(head==null)
+            return null;
+        
+        if (current.data.getId() == driverId)
+            return current.data;
+
+        Node<IDriver> temp = current;
+        current = head;
+        
+        while (current != null) {
+            if (current.data.getId() == driverId) 
+                return current.data; // current points to the unique match
+            current = current.next;
+        }
+
+        current = temp; //current goes back to last known location if nothing is found
+        return null; //returns null if not found
     }
 
     public LinkedList<IDriver> findByName(String fullName){
@@ -61,7 +81,7 @@ public class DriverList{
             current = current.next;
         }
         if (current == null)
-            current = head;
+            current = head; //return current to head if the search block above moves current to null (when a match is found at the last node)
         return matches;
     }
 
@@ -92,8 +112,8 @@ public class DriverList{
                 matches.insert(current.data);
             current = current.next;
         }
-        if(current == null)
-            current = head;
+        if (current == null)
+            current = head; //return current to head if the search block above moves current to null (when a match is found at the last node)
         return matches;
     }
 
@@ -121,7 +141,7 @@ public class DriverList{
             if (q.data.getId() == driverId) {
                 if (p == null) {
                     head = q.next; 
-                    current = head; // Reset cursor to the new head
+                    current = head; //reset cursor to the new head
                 } 
                 else {
                     p.next = q.next;

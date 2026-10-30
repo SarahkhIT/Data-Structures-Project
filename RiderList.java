@@ -68,7 +68,7 @@ public class RiderList implements IRiderList {
         }
 
         current = temp; //current goes back to last known location if nothing is found
-        return null; // current becomes null if not found
+        return null; //returns null if not found
     }
 
     public LinkedList<IRider> findByName(String fullName) {
@@ -82,8 +82,8 @@ public class RiderList implements IRiderList {
                 matches.insert(current.data);
             current = current.next;
         }
-
-        current = head;
+        if (current == null)
+            current = head; //return current to head if the search block above moves current to null (when a match is found at the last node)
         return matches;
     }
 
@@ -114,7 +114,8 @@ public class RiderList implements IRiderList {
                 matches.insert(current.data);
             current = current.next;
         }
-        current = head;
+        if (current == null)
+            current = head; //return current to head if the search block above moves current to null (when a match is found at the last node)
         return matches;
     }
 
