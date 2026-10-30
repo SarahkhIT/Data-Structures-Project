@@ -2,6 +2,7 @@
 public class LinkedList<T> implements List<T> {
     private Node<T> head;
     private Node<T> current;
+    int count = 0;
 
     public LinkedList() {
         head = current = null;
@@ -45,6 +46,7 @@ public class LinkedList<T> implements List<T> {
             current = current.next;
             current.next = tmp;
         }
+        count++;
     }
 
     public void remove() {
@@ -60,5 +62,9 @@ public class LinkedList<T> implements List<T> {
             current = head;
         else
             current = current.next;
+    }
+
+    public int size() {
+        return count;
     }
 }
