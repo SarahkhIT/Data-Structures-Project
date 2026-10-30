@@ -29,7 +29,7 @@ public class Rider extends Person implements IRider {
         return homeCity;
     }
 
-    // Sets the rider's home city.
+    
     public void setHomeCity(String homeCity) {
         this.homeCity = homeCity;
     }
