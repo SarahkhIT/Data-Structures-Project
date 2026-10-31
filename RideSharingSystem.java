@@ -171,6 +171,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         if (rider.getRideHistory() != null) {
             rider.getRideHistory().insert(privateRide);
         }
+rider.getRideHistory().insert(privateRide);
 
         return rideList.addRide(privateRide);
     }
