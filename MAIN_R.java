@@ -40,9 +40,12 @@ public class MAIN_R {
         IRideSharingSystem system = new RideSharingSystem();
 
         // Load data from CSV files automatically
-        system.loadRidersFromCSV("riders_100.csv");
-        system.loadDriversFromCSV("drivers_30.csv");
-        system.loadRidesFromCSV("rides_40.csv");
+        if(!system.loadRidersFromCSV("riders_100.csv"))
+            System.out.println("Failed to load riders from CSV.");
+        if(!system.loadDriversFromCSV("drivers_30.csv"))
+            System.out.println("Failed to load drivers from CSV."); 
+        if(!system.loadRidesFromCSV("rides_40.csv"))
+            System.out.println("Failed to load rides from CSV.");
 
         Scanner scanner = new Scanner(System.in);
         int choice = -1;
@@ -82,7 +85,7 @@ public class MAIN_R {
 
                 case 4:
                     // Read rider details and prompt until email is valid
-                    System.out.print("Enter rider ID: ");
+                    
                     int rId;
                     while (true) //ID is only numbers
                     { System.out.print("Enter rider ID: ");
@@ -138,9 +141,10 @@ public class MAIN_R {
 
                 case 7:
                     // Read driver info and handle vehicle input validation
-                    System.out.print("Enter driver ID: ");
+                    
                     int dId;
                     while (true) {
+                        System.out.print("Enter driver ID: ");
                         try {
                             dId = Integer.parseInt(scanner.nextLine().trim());
                             break;
