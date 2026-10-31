@@ -2,6 +2,7 @@ import java.util.Scanner;
 
 public class MAIN_R {
 
+    // Display menu options
     private static void printMenu() {
         System.out.println("\n====== Ride Sharing System Menu ======");
         System.out.println("1. List all riders.");
@@ -38,6 +39,7 @@ public class MAIN_R {
     public static void main(String[] args) {
         IRideSharingSystem system = new RideSharingSystem();
 
+        // Load data from CSV files automatically
         system.loadRidersFromCSV("riders_100.csv");
         system.loadDriversFromCSV("drivers_30.csv");
         system.loadRidesFromCSV("rides_40.csv");
@@ -45,6 +47,7 @@ public class MAIN_R {
         Scanner scanner = new Scanner(System.in);
         int choice = -1;
 
+        // Loop until the user chooses 0 to exit
         while (choice != 0) {
             printMenu();
             System.out.print("Enter choice: ");
@@ -59,22 +62,26 @@ public class MAIN_R {
 
             switch (choice) {
                 case 1:
+                    // Display all registered riders
                     printLinkedList(system.getAllRiders());
                     break;
 
                 case 2:
+                    // Search riders matching a given city
                     System.out.print("Enter home city: ");
                     String city = scanner.nextLine().trim();
                     printLinkedList(system.searchRidersByHomeCity(city));
                     break;
 
                 case 3:
+                    // Search riders by full name
                     System.out.print("Enter rider full name: ");
                     String name = scanner.nextLine().trim();
                     printLinkedList(system.searchRidersByName(name));
                     break;
 
                 case 4:
+                    // Read rider details and prompt until email is valid
                     System.out.print("Enter rider ID: ");
                     int rId = Integer.parseInt(scanner.nextLine().trim());
                     System.out.print("Enter full name: ");
@@ -84,13 +91,11 @@ public class MAIN_R {
                     System.out.print("Enter home city: ");
                     String rCity = scanner.nextLine().trim();
 
-                    // keep asking for email until user enters a valid format
                     boolean riderAdded = false;
                     while (!riderAdded) {
                         System.out.print("Enter email: ");
                         String rEmail = scanner.nextLine().trim();
                         try {
-                            //by Order: id, name, phoneNo, rideHistory, email, homeCity
                             Rider rider = new Rider(rId, rName, rPhone, new LinkedList<IRide>(), rEmail, rCity);
                             if (system.addRider(rider)) {
                                 System.out.println("Rider added successfully.");
@@ -105,10 +110,12 @@ public class MAIN_R {
                     break;
 
                 case 5:
+                    // Display all registered drivers
                     printLinkedList(system.getAllDrivers());
                     break;
 
                 case 6:
+                    // Search drivers matching a specific vehicle type 
                     System.out.print("Enter vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
                     String vTypeStr = scanner.nextLine().trim().toUpperCase();
                     try {
@@ -120,6 +127,7 @@ public class MAIN_R {
                     break;
 
                 case 7:
+                    // Read driver info and handle vehicle input validation
                     System.out.print("Enter driver ID: ");
                     int dId = Integer.parseInt(scanner.nextLine().trim());
                     System.out.print("Enter full name: ");
@@ -127,7 +135,6 @@ public class MAIN_R {
                     System.out.print("Enter phone number (10 digits): ");
                     String dPhone = scanner.nextLine().trim();
 
-                    // keep asking for vehicle info until inputs are valid
                     boolean driverAdded = false;
                     while (!driverAdded) {
                         System.out.print("Enter vehicle plate (e.g. ABC1234): ");
@@ -137,7 +144,6 @@ public class MAIN_R {
 
                         try {
                             VehicleType vt = VehicleType.valueOf(dTypeStr);
-                            //by Order: id, name, phoneNo, rideHistory, vehiclePlate, vehicleType
                             Driver driver = new Driver(dId, dName, dPhone, new LinkedList<IRide>(), dPlate, vt);
                             if (system.addDriver(driver)) {
                                 System.out.println("Driver added successfully.");
@@ -152,37 +158,42 @@ public class MAIN_R {
                     break;
 
                 case 8:
+                    // List all rides sorted alphabetically by pickup location
                     printLinkedList(system.getAllRidesAlphabetically());
                     break;
 
                 case 9:
+                    // Search rides by pickup location
                     System.out.print("Enter pickup location: ");
                     String pLoc = scanner.nextLine().trim();
                     printLinkedList(system.searchRidesByPickupLocation(pLoc));
                     break;
 
                 case 10:
+                    // Search rides involving a specific rider name
                     System.out.print("Enter rider name: ");
                     String rNameSearch = scanner.nextLine().trim();
                     printLinkedList(system.searchRidesByRiderName(rNameSearch));
                     break;
 
                 case 11:
+                    // Display participants of shared rides at a location
                     System.out.print("Enter pickup location: ");
                     String sharedLoc = scanner.nextLine().trim();
                     printLinkedList(system.getSharedRideParticipants(sharedLoc));
                     break;
 
                 case 12:
+                    // Schedule a new ride (Private or Shared) with input validation for dates
                     System.out.print("Is this ride PRIVATE or SHARED? (P/S): ");
                     String rideType = scanner.nextLine().trim().toUpperCase();
                     System.out.print("Enter pickup location: ");
                     String pLocation = scanner.nextLine().trim();
 
-                    // keep asking for valid date/time formats using try+catch
                     IDateTime pTime = null;
                     IDateTime dTime = null;
 
+                    // Loop until pickup date/time format is correct
                     while (pTime == null) {
                         System.out.print("Enter pickup time (MM/DD/YYYY HH:MM): ");
                         try {
@@ -192,6 +203,7 @@ public class MAIN_R {
                         }
                     }
 
+                    // Loop until dropoff date/time format is correct
                     while (dTime == null) {
                         System.out.print("Enter dropoff time (MM/DD/YYYY HH:MM): ");
                         try {
