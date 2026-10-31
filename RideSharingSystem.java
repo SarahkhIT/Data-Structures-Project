@@ -46,6 +46,9 @@ public class RideSharingSystem implements IRideSharingSystem {
     public boolean addDriver(IDriver driver) {
         if (driver == null)
             return false;
+        if (driverList.findByVehiclePlate(driver.getVehiclePlate()) != null) {
+            return false; // Duplicate vehicle plate found, insertion fails
+        }
         return driverList.add(driver);
     }
 
@@ -225,8 +228,8 @@ public class RideSharingSystem implements IRideSharingSystem {
                 if (data.length >= 5) {
                     int id = Integer.parseInt(data[0].trim());
                     String name = data[1].trim();
-                    String phone = data[2].trim();
-                    String email = data[3].trim();
+                    String email = data[2].trim();
+                    String phone = data[3].trim();
                     String city = data[4].trim();
 
                     Rider rider = new Rider(id, name, phone, new LinkedList<IRide>(), email, city);
@@ -303,8 +306,8 @@ public class RideSharingSystem implements IRideSharingSystem {
                     if (type.equalsIgnoreCase("PRIVATE") && data.length >= 7) {
                         int riderId = Integer.parseInt(data[6].trim());
                         schedulePrivateRide(pLoc, pTime, dTime, dLoc, riderId, driverId);
-                    } else if (type.equalsIgnoreCase("SHARED") && data.length >= 8) {
-                        String[] rIdsStr = data[7].trim().split(";");
+                    } else if (type.equalsIgnoreCase("SHARED") && data.length >= 7) {
+                        String[] rIdsStr = data[6].trim().split(";");
                         int[] rIds = new int[rIdsStr.length];
                         for (int i = 0; i < rIdsStr.length; i++) {
                             rIds[i] = Integer.parseInt(rIdsStr[i].trim());
