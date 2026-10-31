@@ -1,6 +1,7 @@
-// Author Sarah 
+
 public interface List<T>
-// A generic interface for a list data structure, defining common operations for managing a collection of elements of type T.
+// A generic interface for a list data structure, defining common operations for
+// managing a collection of elements of type T.
 {
 
     public void findFirst();

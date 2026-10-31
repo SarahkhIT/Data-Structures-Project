@@ -1,4 +1,4 @@
-// Author Sarah
+
 public abstract class Person implements IPerson {
     public final int id;
     private String name;

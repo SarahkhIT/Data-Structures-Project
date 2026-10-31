@@ -1,4 +1,4 @@
-// Author Sarah
+
 public class Driver extends Person implements IDriver {
 
     private String vehiclePlate;

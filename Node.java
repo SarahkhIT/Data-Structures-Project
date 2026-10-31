@@ -1,4 +1,4 @@
-// Author Sarah
+
 public class Node<T>
 
 {

@@ -1,4 +1,4 @@
-// Author Sarah
+
 public class LinkedList<T> implements List<T> {
     // A generic linked list implementation that implements the List interface
     private Node<T> head;
