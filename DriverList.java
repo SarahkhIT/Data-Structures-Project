@@ -100,7 +100,7 @@ public class DriverList implements IDriverList{
                 return current.data;
             current = current.next;
         }
-        current = temp;
+        current = temp; //in the case of no match found return current to its position before the method was called
         return null;
     }
 

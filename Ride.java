@@ -58,33 +58,6 @@ public abstract class Ride implements IRide {
     public int compareTo(IRide other){
         return this.pickupLocation.compareTo(other.getPickupLocation());
     }
-
-    /* alternate compareTo()
-    public int compareTo(IRide other) {
-        String thisLocation = this.pickupLocation;
-        String otherLocation = other.getPickupLocation();
-        
-        int len1 = thisLocation.length();
-        int len2 = otherLocation.length();
-        int minLength = Math.min(len1, len2);
-        
-        // Compare character by character
-        for (int i = 0; i < minLength; i++) {
-            char c1 = thisLocation.charAt(i);
-            char c2 = otherLocation.charAt(i);
-            
-            if (c1 != c2) {
-                // Returns negative if c1 < c2, positive if c1 > c2
-                return c1 - c2; 
-            }
-        }
-        
-        // If all characters match up to the length of the shorter string,
-        // the shorter string comes first alphabetically.
-        // Returns 0 if they are exactly the same.
-        return len1 - len2; 
-    }
-    */
     
     public abstract boolean hasRider(int riderId);
 }
