@@ -31,6 +31,9 @@ public class SharedRide extends Ride implements ISharedRide {
                 participantCount--;
                 return true;
             }
+            if (participants.last()) {
+                return false; 
+            }
             participants.findNext();
             currentRider = participants.retrieve();
         }
@@ -38,8 +41,7 @@ public class SharedRide extends Ride implements ISharedRide {
     }
 
     public boolean isEmpty() {
-        participants.findFirst();
-        return participants.retrieve() == null;
+        return participants.empty();
     }
 
     public boolean hasRider(int riderId) {
