@@ -311,10 +311,7 @@ public class RideSharingSystem implements IRideSharingSystem {
             File file = new File(filename);
             Scanner scanner = new Scanner(file);
 
-            // Skip header line
-            if (scanner.hasNextLine()) {
-                scanner.nextLine();
-            }
+            
 
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine().trim();
@@ -351,10 +348,7 @@ public class RideSharingSystem implements IRideSharingSystem {
             File file = new File(filename);
             Scanner scanner = new Scanner(file);
 
-            // Skip header line
-            if (scanner.hasNextLine()) {
-                scanner.nextLine();
-            }
+            
 
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine().trim();
@@ -391,10 +385,7 @@ public class RideSharingSystem implements IRideSharingSystem {
             File file = new File(filename);
             Scanner scanner = new Scanner(file);
 
-            // Skip header line
-            if (scanner.hasNextLine()) {
-                scanner.nextLine();
-            }
+            
 
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine().trim();

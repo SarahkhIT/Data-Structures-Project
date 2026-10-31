@@ -46,6 +46,6 @@ public abstract class Person implements IPerson {
     }
 // Returns a string representation of the person, including name, ID, phone number, and ride history
     public String toString() {
-        return "Name: " + name + " | ID: " + id + " | Phone Number: " + phoneNo + " | Rides: " + getRideHistory();
+        return "Name: " + name + " | ID: " + id + " | Phone Number: " + phoneNo + " | Rides: " + getRideHistory().size();
     }
 }
