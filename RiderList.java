@@ -1,6 +1,5 @@
 public class RiderList implements IRiderList {
 
-    // Using the generic Node class provided from your class
     private Node<IRider> head;
     private Node<IRider> current;
     private int size;
@@ -24,8 +23,7 @@ public class RiderList implements IRiderList {
             size++;
             return true;
         }
-
-        // Check if rider is duplicate of head first since the while loop below wont
+        // Check if rider is duplicate of head first since the while loop below will not
         // traverse over head
         if (head.data.getId() == rider.getId()) {
             current = head; // Point cursor to the duplicate, to mimic the behaviour of if it had just been
@@ -40,8 +38,8 @@ public class RiderList implements IRiderList {
 
         /*
          * Check for duplicate ID before inserting since after the traversal above, we
-         * guarantee currrent.next is
-         * null, greater than (succeful insertion), or equal to (failed insertion)
+         * guarantee current.next is
+         * null, greater than (successful insertion), or equal to (failed insertion)
          */
         if (current.next != null && current.next.data.getId() == rider.getId()) {
             current = current.next; // Point cursor to the duplicate, to mimic proper insert behavior

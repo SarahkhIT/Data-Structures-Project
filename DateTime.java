@@ -33,7 +33,7 @@ public class DateTime implements IDateTime {
         minute = min;
     }
 
-    // Setters and getters for year, month, day, hour, and minute
+    // Getters for year, month, day, hour, and minute
     public int getYear() {
         return year;
     }

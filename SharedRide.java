@@ -1,3 +1,4 @@
+// Represents a shared ride, which is a type of ride that can have multiple participants. It extends the Ride class and implements the ISharedRide interface.
 public class SharedRide extends Ride implements ISharedRide {
     private LinkedList<IRider> participants;
     private int participantCount;
@@ -15,7 +16,8 @@ public class SharedRide extends Ride implements ISharedRide {
         return participants;
     }
 
-    // Returns the number of participants in this shared ride
+    // Adds a participant to the shared ride, returns true if successful, false if
+    // the rider is null or already a participant
     public boolean addParticipant(IRider rider) {
         if (rider == null || hasRider(rider.getId()))
             return false;
@@ -46,13 +48,13 @@ public class SharedRide extends Ride implements ISharedRide {
         return false;
     }
 
-    // Removes a participant from the shared ride by their email address, returns
-    // true if successful, false if the rider was not found
+    // Checks if the shared ride has no participants
     public boolean isEmpty() {
         return participants.empty();
     }
 
-    // Checks if the shared ride has no participants
+    // Checks whether a rider with the specified ID is a participant in this shared
+    // ride
     public boolean hasRider(int riderId) {
         if (participants.empty())
             return false;

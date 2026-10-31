@@ -23,7 +23,7 @@ public class DriverList implements IDriverList {
             return true;
         }
 
-        // Check if rider is duplicate of head first since the while loop below wont
+        // Check if rider is duplicate of head first since the while loop below will not
         // traverse over head
         if (head.data.getId() == driver.getId()) {
             current = head; // Point cursor to the duplicate, to mimic the behaviour of if it had just been
@@ -38,7 +38,7 @@ public class DriverList implements IDriverList {
 
         /*
          * Check for duplicate ID before inserting since after the traversal above, we
-         * guarantee currrent.next is
+         * guarantee current.next is
          * null, greater than (succeful insertion), or equal to (failed insertion)
          */
         if (current.next != null && current.next.data.getId() == driver.getId()) {
