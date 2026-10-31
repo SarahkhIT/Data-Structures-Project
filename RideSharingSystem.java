@@ -165,6 +165,10 @@ public class RideSharingSystem implements IRideSharingSystem {
             driver.getRideHistory().insert(privateRide);
         }
 
+        if (rider.getRideHistory() != null) {
+            rider.getRideHistory().insert(privateRide);
+        }
+
         return rideList.addRide(privateRide);
     }
 
@@ -189,6 +193,10 @@ public class RideSharingSystem implements IRideSharingSystem {
                 return false;
             }
             sharedRide.addParticipant(rider);
+
+            if (rider.getRideHistory() != null) {
+                rider.getRideHistory().insert(sharedRide);
+            }
         }
 
         if (driver.getRideHistory() != null) {
