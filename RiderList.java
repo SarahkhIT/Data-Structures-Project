@@ -81,7 +81,7 @@ public class RiderList implements IRiderList {
         Node<IRider> temp = current;
         current = head;
         while (current != null) {
-            if (current.data.getName().equals(fullName))
+            if (current.data.getName().equalsIgnoreCase(fullName))
                 matches.insert(current.data);
             current = current.next;
         }
@@ -207,7 +207,7 @@ public class RiderList implements IRiderList {
         Node<IRider> q = head;
 
         while (q != null) {
-            if (q.data.getName().equals(fullName)) {
+            if (q.data.getName().equalsIgnoreCase(fullName)) {
                 if (p == null) {
                     head = q.next;
                     current = head;
