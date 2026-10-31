@@ -74,14 +74,17 @@ public class DriverList implements IDriverList{
         if (head == null)
             return matches;
         
+        Node<IDriver> temp = current;
         current = head; 
         while (current != null){
             if (current.data.getName().equalsIgnoreCase(fullName))
                 matches.insert(current.data);
             current = current.next;
         }
-        if (current == null)
-            current = head; //return current to head if the search block above moves current to null (when a match is found at the last node)
+        if(matches.empty())
+            current = temp; //in the case of no match found return current to its position before the method was called
+        else    
+            current = head; //return current to head when a match is found at the last node
         return matches;
     }
 
@@ -106,14 +109,17 @@ public class DriverList implements IDriverList{
         if (head == null)
             return matches;
 
+        Node<IDriver> temp = current;
         current = head;
         while(current != null){
             if (current.data.getVehicleType() == vehicleType)
                 matches.insert(current.data);
             current = current.next;
         }
-        if (current == null)
-            current = head; //return current to head if the search block above moves current to null (when a match is found at the last node)
+        if(matches.empty())
+            current = temp; //in the case of no match found return current to its position before the method was called
+        else    
+            current = head; //return current to head when a match is found at the last node
         return matches;
     }
 
