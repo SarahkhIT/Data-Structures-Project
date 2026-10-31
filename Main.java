@@ -1,6 +1,6 @@
 import java.util.Scanner;
 
-public class MAIN_R {
+public class Main {
 
     // Display menu options
     private static void printMenu() {
