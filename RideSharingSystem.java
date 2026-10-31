@@ -29,7 +29,7 @@ public class RideSharingSystem implements IRideSharingSystem {
     public IRider searchRiderById(int riderId) {
         if (riderList == null)
             return null;
-        return riderList.findRiderById(riderId);
+        return riderList.findById(riderId);
     }
 
     public IRider searchRiderByEmail(String email) {
@@ -53,7 +53,7 @@ public class RideSharingSystem implements IRideSharingSystem {
     public IDriver searchDriverById(int driverId) {
         if (driverList == null)
             return null;
-        return driverList.findDriverById(driverId);
+        return driverList.findById(driverId);
     }
 
     public IDriver searchDriverByVehiclePlate(String vehiclePlate) {
@@ -133,8 +133,8 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     public boolean schedulePrivateRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
                                         String dropoffLocation, int riderId, int driverId) {
-        IRider rider = riderList.findRiderById(riderId);
-        IDriver driver = driverList.findDriverById(driverId);
+        IRider rider = riderList.findById(riderId);
+        IDriver driver = driverList.findById(driverId);
 
         if (rider == null || driver == null) {
             return false;
@@ -142,6 +142,11 @@ public class RideSharingSystem implements IRideSharingSystem {
 
         int newRideId = rideList.size() + 1;
         IPrivateRide privateRide = new PrivateRide(newRideId, pickupLocation, pickupTime, dropoffTime, dropoffLocation, driver, rider);
+        
+        if (driver.getRideHistory() != null) {
+            driver.getRideHistory().insert(privateRide);
+        }
+
         return rideList.addRide(privateRide);
     }
 
@@ -151,14 +156,14 @@ public class RideSharingSystem implements IRideSharingSystem {
             return false;
         }
 
-        IDriver driver = driverList.findDriverById(driverId);
+        IDriver driver = driverList.findById(driverId);
         if (driver == null) {
             return false;
         }
 
         LinkedList<IRider> participants = new LinkedList<>();
         for (int i = 0; i < riderIds.length; i++) {
-            IRider rider = riderList.findRiderById(riderIds[i]);
+            IRider rider = riderList.findById(riderIds[i]);
             if (rider == null) {
                 return false;
             }
@@ -167,6 +172,11 @@ public class RideSharingSystem implements IRideSharingSystem {
 
         int newRideId = rideList.size() + 1;
         ISharedRide sharedRide = new SharedRide(newRideId, pickupLocation, pickupTime, dropoffTime, dropoffLocation, driver, participants);
+
+        if (driver.getRideHistory() != null) {
+            driver.getRideHistory().insert(sharedRide);
+        }
+
         return rideList.addRide(sharedRide);
     }
 
@@ -191,7 +201,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                     String email = data[3].trim();
                     String city = data[4].trim();
 
-                    Rider rider = new Rider(id, name, phone, email, city);
+                    Rider rider = new Rider(id, name, phone, new LinkedList<IRide>(), email, city);
                     addRider(rider);
                 }
             }
@@ -224,7 +234,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                     String plate = data[3].trim();
                     VehicleType vt = VehicleType.valueOf(data[4].trim().toUpperCase());
 
-                    Driver driver = new Driver(id, name, phone, plate, vt);
+                    Driver driver = new Driver(id, name, phone, new LinkedList<IRide>(), plate, vt);
                     addDriver(driver);
                 }
             }
