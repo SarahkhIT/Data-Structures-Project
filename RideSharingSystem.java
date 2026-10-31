@@ -52,10 +52,31 @@ public class RideSharingSystem implements IRideSharingSystem {
         return driverList.add(driver);
     }
 
-    // Remove a driver by ID
+    // Remove a driver by ID and perform cascade deletion of assigned rides
     public boolean removeDriver(int driverId) {
         if (driverList == null)
             return false;
+
+        IDriver driver = driverList.findById(driverId);
+        if (driver == null)
+            return false;
+
+        // Cascade removal: Delete all rides assigned to this driver
+        LinkedList<IRide> allRides = rideList.getAllAlphabetically();
+        if (allRides != null && !allRides.empty()) {
+            allRides.findFirst();
+            while (true) {
+                IRide ride = allRides.retrieve();
+                if (ride != null && ride.getDriver() != null && ride.getDriver().getId() == driverId) {
+                    rideList.removeRideById(ride.getRideId());
+                }
+                if (allRides.last()) {
+                    break;
+                }
+                allRides.findNext();
+            }
+        }
+
         return driverList.removeById(driverId);
     }
 
@@ -151,6 +172,30 @@ public class RideSharingSystem implements IRideSharingSystem {
         return participants;
     }
 
+    // Helper method to check if two time intervals overlap
+    private boolean isOverlapping(IDateTime p1, IDateTime d1, IDateTime p2, IDateTime d2) {
+        return p1.compareTo(d2) < 0 && p2.compareTo(d1) < 0;
+    }
+
+    // Helper method to check schedule conflict for a person's ride history
+    private boolean hasConflict(LinkedList<IRide> history, IDateTime pickupTime, IDateTime dropoffTime) {
+        if (history == null || history.empty()) {
+            return false;
+        }
+        history.findFirst();
+        while (true) {
+            IRide ride = history.retrieve();
+            if (ride != null && isOverlapping(ride.getPickupTime(), ride.getDropoffTime(), pickupTime, dropoffTime)) {
+                return true; // Conflict detected
+            }
+            if (history.last()) {
+                break;
+            }
+            history.findNext();
+        }
+        return false;
+    }
+
     // Schedule a private ride and save it to the drivers history
     public boolean schedulePrivateRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
                                         String dropoffLocation, int riderId, int driverId) {
@@ -158,6 +203,15 @@ public class RideSharingSystem implements IRideSharingSystem {
         IDriver driver = driverList.findById(driverId);
 
         if (rider == null || driver == null) {
+            return false;
+        }
+
+        // Check schedule conflict for driver and rider
+        if (hasConflict(driver.getRideHistory(), pickupTime, dropoffTime)) {
+            return false;
+        }
+
+        if (hasConflict(rider.getRideHistory(), pickupTime, dropoffTime)) {
             return false;
         }
 
@@ -171,7 +225,6 @@ public class RideSharingSystem implements IRideSharingSystem {
         if (rider.getRideHistory() != null) {
             rider.getRideHistory().insert(privateRide);
         }
-
 
         return rideList.addRide(privateRide);
     }
@@ -188,14 +241,27 @@ public class RideSharingSystem implements IRideSharingSystem {
             return false;
         }
 
-        ISharedRide sharedRide = new SharedRide(pickupLocation, dropoffLocation, pickupTime, dropoffTime);
-        sharedRide.setDriver(driver);
+        // Check schedule conflict for driver
+        if (hasConflict(driver.getRideHistory(), pickupTime, dropoffTime)) {
+            return false;
+        }
 
+        // Validate riders existence and check conflict for each rider
         for (int i = 0; i < riderIds.length; i++) {
             IRider rider = riderList.findById(riderIds[i]);
             if (rider == null) {
                 return false;
             }
+            if (hasConflict(rider.getRideHistory(), pickupTime, dropoffTime)) {
+                return false;
+            }
+        }
+
+        ISharedRide sharedRide = new SharedRide(pickupLocation, dropoffLocation, pickupTime, dropoffTime);
+        sharedRide.setDriver(driver);
+
+        for (int i = 0; i < riderIds.length; i++) {
+            IRider rider = riderList.findById(riderIds[i]);
             sharedRide.addParticipant(rider);
 
             if (rider.getRideHistory() != null) {
