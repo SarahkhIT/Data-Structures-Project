@@ -94,7 +94,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return rideList.findByRiderName(riderFullName);
     }
 
-// Collect all riders sharing a ride at this pickup location
+    // Collect all riders sharing a ride at this pickup location
     public LinkedList<IRider> getSharedRideParticipants(String pickupLocation) {
         LinkedList<IRide> ridesAtLoc = rideList.findByPickupLocation(pickupLocation);
         LinkedList<IRider> participants = new LinkedList<>();
@@ -132,7 +132,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return participants;
     }
 
-    // Schedule a private ride and save it to the drivers history
+    // Schedule a private ride and save it to the driver's history
     public boolean schedulePrivateRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
                                         String dropoffLocation, int riderId, int driverId) {
         IRider rider = riderList.findById(riderId);
@@ -142,8 +142,8 @@ public class RideSharingSystem implements IRideSharingSystem {
             return false;
         }
 
-        int newRideId = rideList.size() + 1;
-        IPrivateRide privateRide = new PrivateRide(newRideId, pickupLocation, pickupTime, dropoffTime, dropoffLocation, driver, rider);
+        IPrivateRide privateRide = new PrivateRide(pickupLocation, dropoffLocation, pickupTime, dropoffTime, rider);
+        privateRide.setDriver(driver);
         
         if (driver.getRideHistory() != null) {
             driver.getRideHistory().insert(privateRide);
@@ -152,7 +152,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return rideList.addRide(privateRide);
     }
 
-    // Schedule a shared ride and save it to the drivers history
+    // Schedule a shared ride and save it to the driver's history
     public boolean scheduleSharedRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
                                        String dropoffLocation, int[] riderIds, int driverId) {
         if (riderIds == null || riderIds.length == 0) {
@@ -164,17 +164,16 @@ public class RideSharingSystem implements IRideSharingSystem {
             return false;
         }
 
-        LinkedList<IRider> participants = new LinkedList<>();
+        ISharedRide sharedRide = new SharedRide(pickupLocation, dropoffLocation, pickupTime, dropoffTime);
+        sharedRide.setDriver(driver);
+
         for (int i = 0; i < riderIds.length; i++) {
             IRider rider = riderList.findById(riderIds[i]);
             if (rider == null) {
                 return false;
             }
-            participants.insert(rider);
+            sharedRide.addParticipant(rider);
         }
-
-        int newRideId = rideList.size() + 1;
-        ISharedRide sharedRide = new SharedRide(newRideId, pickupLocation, pickupTime, dropoffTime, dropoffLocation, driver, participants);
 
         if (driver.getRideHistory() != null) {
             driver.getRideHistory().insert(sharedRide);
