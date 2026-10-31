@@ -1,3 +1,4 @@
+
 public class RideList implements IRideList {
 
     private LinkedList<IRide> all_rides;
