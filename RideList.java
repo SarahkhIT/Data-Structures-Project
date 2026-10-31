@@ -1,4 +1,3 @@
-
 public class RideList implements IRideList {
 
     private LinkedList<IRide> all_rides;
@@ -7,17 +6,17 @@ public class RideList implements IRideList {
         all_rides = new LinkedList<>();
     }
 
-    // all 
+    // Get all rides sorted alphabetically
     public LinkedList<IRide> getAllAlphabetically() {
         return all_rides;
     }
 
-    // size 
+    // Return the total number of stored rides
     public int size() {
         return all_rides.size(); 
     }
 
-    // add ride
+    // Add a new ride in alphabetical order by pickup location
     public boolean addRide(IRide ride) {
         if (ride == null) {
             return false;
@@ -43,7 +42,7 @@ public class RideList implements IRideList {
         }
     }
 
-    // remove by id
+    // Remove a ride from the list using its ID
     public boolean removeRideById(int rideId) {
         if (all_rides.empty()) {
             return false;
@@ -64,7 +63,7 @@ public class RideList implements IRideList {
         }
     }
 
-    // find by pickup location
+    // Find all rides matching a specific pickup location
     public LinkedList<IRide> findByPickupLocation(String pickupLocation) {
         LinkedList<IRide> result = new LinkedList<>();
         if (pickupLocation == null || all_rides.empty()) {
@@ -86,11 +85,12 @@ public class RideList implements IRideList {
         return result;
     }
 
-    // helper methods
+    // check if a rider name matches the rider in a private ride
     private boolean isRiderInPrivateRide(IPrivateRide ride, String riderFullName) {
         return ride != null && ride.getRider() != null && ride.getRider().getName() != null && ride.getRider().getName().equalsIgnoreCase(riderFullName);
     }
 
+    // check if a rider name is among participants in a shared ride
     private boolean isRiderInSharedRide(ISharedRide ride, String riderFullName) {
         if (ride == null) {
             return false;
@@ -118,7 +118,7 @@ public class RideList implements IRideList {
         return false;
     }
 
-    // find by rider name
+    // Find all rides (private or shared) involving a specific rider name
     public LinkedList<IRide> findByRiderName(String riderFullName) {
         LinkedList<IRide> result = new LinkedList<>();
 
@@ -131,11 +131,11 @@ public class RideList implements IRideList {
             IRide current = all_rides.retrieve();
             boolean found = false;
 
-            // private ride
+            // Check if rider is in private ride
             if (current instanceof IPrivateRide) {
                 found = isRiderInPrivateRide((IPrivateRide) current, riderFullName);
             }
-            // shared ride
+            // Check if rider is in shared ride
             else if (current instanceof ISharedRide) {
                 found = isRiderInSharedRide((ISharedRide) current, riderFullName);
             }
