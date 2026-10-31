@@ -82,7 +82,7 @@ public class DriverList implements IDriverList {
         Node<IDriver> temp = current;
         current = head;
         while (current != null) {
-            if (current.data.getName().equals(fullName))
+            if (current.data.getName().equalsIgnoreCase(fullName))
                 matches.insert(current.data);
             current = current.next;
         }
@@ -209,7 +209,7 @@ public class DriverList implements IDriverList {
         Node<IDriver> q = head;
 
         while (q != null) {
-            if (q.data.getName().equals(fullName)) {
+            if (q.data.getName().equalsIgnoreCase(fullName)) {
                 if (p == null) {
                     head = q.next;
                     current = head;
