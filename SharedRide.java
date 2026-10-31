@@ -53,6 +53,9 @@ public class SharedRide extends Ride implements ISharedRide {
             if (currentRider.getId() == riderId) {
                 return true;
             }
+            if (participants.last()) {
+                return false; 
+            }
             participants.findNext();
             currentRider = participants.retrieve();
         }
