@@ -95,7 +95,7 @@ public class RideList implements IRideList {
     // check if a rider name matches the rider in a private ride
     private boolean isRiderInPrivateRide(IPrivateRide ride, String riderFullName) {
         return ride != null && ride.getRider() != null && ride.getRider().getName() != null
-                && ride.getRider().getName().equalsIgnoreCase(riderFullName);
+                && ride.getRider().getName().equals(riderFullName);
     }
 
     // check if a rider name is among participants in a shared ride
@@ -112,7 +112,7 @@ public class RideList implements IRideList {
         participants.findFirst();
         while (true) {
             IRider rider = participants.retrieve();
-            if (rider != null && rider.getName() != null && riderFullName.equalsIgnoreCase(rider.getName())) {
+            if (rider != null && rider.getName() != null && riderFullName.equals(rider.getName())) {
                 return true;
             }
 

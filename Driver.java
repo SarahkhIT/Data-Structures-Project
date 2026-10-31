@@ -59,4 +59,9 @@ public class Driver extends Person implements IDriver {
         else
             return 0;
     }
+
+    @Override
+    public String toString() {
+        return super.toString() + " | Vehicle Plate: " + vehiclePlate + " | Vehicle Type: " + vehicleType;
+    }
 }

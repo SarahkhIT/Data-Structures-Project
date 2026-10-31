@@ -53,4 +53,9 @@ public class Rider extends Person implements IRider {
         else
             return 0;
     }
+
+    @Override
+    public String toString() {
+        return super.toString() + " | Email: " + email + " | Home City: " + homeCity;
+    }
 }
