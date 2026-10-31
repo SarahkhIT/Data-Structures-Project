@@ -28,18 +28,25 @@ public class RideList implements IRideList {
         }
 
         all_rides.findFirst();
-        while (true) {
-            IRide current = all_rides.retrieve();
+        IRide current;
+        while (!all_rides.last()) {
+            current = all_rides.retrieve();
             if (ride.compareTo(current) < 0) {
-                all_rides.insert(ride);
-                return true;
-            }
-            if (all_rides.last()) {
-                all_rides.insert(ride);
+                all_rides.update(ride);
+                all_rides.insert(current);
                 return true;
             }
             all_rides.findNext();
         }
+        current = all_rides.retrieve();
+        if (ride.compareTo(current) < 0){
+            all_rides.update(ride);
+            all_rides.insert(current);
+        }else
+            all_rides.insert(ride);
+        return true;
+        
+
     }
 
     // Remove a ride from the list using its ID
