@@ -99,13 +99,14 @@ public class MAIN_R {
 
                     System.out.print("Enter full name: ");
                     String rName = scanner.nextLine().trim();
-                    System.out.print("Enter phone number (10 digits): ");
-                    String rPhone = scanner.nextLine().trim();
+                    
                     System.out.print("Enter home city: ");
                     String rCity = scanner.nextLine().trim();
 
                     boolean riderAdded = false;
                     while (!riderAdded) {
+                        System.out.print("Enter phone number (10 digits): ");
+                    String rPhone = scanner.nextLine().trim();
                         System.out.print("Enter email: ");
                         String rEmail = scanner.nextLine().trim();
                         try {
@@ -154,11 +155,12 @@ public class MAIN_R {
                     }
                     System.out.print("Enter full name: ");
                     String dName = scanner.nextLine().trim();
-                    System.out.print("Enter phone number (10 digits): ");
-                    String dPhone = scanner.nextLine().trim();
+                 
 
                     boolean driverAdded = false;
                     while (!driverAdded) {
+                           System.out.print("Enter phone number (10 digits): ");
+                    String dPhone = scanner.nextLine().trim();
                         System.out.print("Enter vehicle plate (e.g. ABC1234): ");
                         String dPlate = scanner.nextLine().trim();
                         System.out.print("Enter vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
