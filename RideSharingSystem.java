@@ -17,13 +17,13 @@ public class RideSharingSystem implements IRideSharingSystem {
     public boolean addRider(IRider rider) {
         if (rider == null)
             return false;
-        return riderList.addRider(rider);
+        return riderList.add(rider);
     }
 
     public boolean removeRider(int riderId) {
         if (riderList == null)
             return false;
-        return riderList.removeRider(riderId);
+        return riderList.removeById(riderId);
     }
 
     public IRider searchRiderById(int riderId) {
@@ -35,19 +35,19 @@ public class RideSharingSystem implements IRideSharingSystem {
     public IRider searchRiderByEmail(String email) {
         if (riderList == null)
             return null;
-        return riderList.searchByEmail(email);
+        return riderList.findByEmail(email);
     }
 
     public boolean addDriver(IDriver driver) {
         if (driver == null)
             return false;
-        return driverList.addDriver(driver);
+        return driverList.add(driver);
     }
 
     public boolean removeDriver(int driverId) {
         if (driverList == null)
             return false;
-        return driverList.removeDriver(driverId);
+        return driverList.removeById(driverId);
     }
 
     public IDriver searchDriverById(int driverId) {
@@ -59,15 +59,15 @@ public class RideSharingSystem implements IRideSharingSystem {
     public IDriver searchDriverByVehiclePlate(String vehiclePlate) {
         if (driverList == null)
             return null;
-        return driverList.searchByVehiclePlate(vehiclePlate);
+        return driverList.findByVehiclePlate(vehiclePlate);
     }
 
     public LinkedList<IRider> getAllRiders() {
-        return riderList.getAllRiders();
+        return riderList.getAll();
     }
 
     public LinkedList<IDriver> getAllDrivers() {
-        return driverList.getAllDrivers();
+        return driverList.getAll();
     }
 
     public LinkedList<IRide> getAllRidesAlphabetically() {
@@ -75,15 +75,15 @@ public class RideSharingSystem implements IRideSharingSystem {
     }
 
     public LinkedList<IRider> searchRidersByHomeCity(String city) {
-        return riderList.searchByHomeCity(city);
+        return riderList.findByHomeCity(city);
     }
 
     public LinkedList<IRider> searchRidersByName(String name) {
-        return riderList.searchByName(name);
+        return riderList.findByName(name);
     }
 
     public LinkedList<IDriver> searchDriversByVehicleType(VehicleType vehicleType) {
-        return driverList.searchByVehicleType(vehicleType);
+        return driverList.findByVehicleType(vehicleType);
     }
 
     public LinkedList<IRide> searchRidesByPickupLocation(String pickupLocation) {
@@ -94,6 +94,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return rideList.findByRiderName(riderFullName);
     }
 
+// Collect all riders sharing a ride at this pickup location
     public LinkedList<IRider> getSharedRideParticipants(String pickupLocation) {
         LinkedList<IRide> ridesAtLoc = rideList.findByPickupLocation(pickupLocation);
         LinkedList<IRider> participants = new LinkedList<>();
@@ -131,6 +132,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return participants;
     }
 
+    // Schedule a private ride and save it to the drivers history
     public boolean schedulePrivateRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
                                         String dropoffLocation, int riderId, int driverId) {
         IRider rider = riderList.findById(riderId);
@@ -150,6 +152,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return rideList.addRide(privateRide);
     }
 
+    // Schedule a shared ride and save it to the drivers history
     public boolean scheduleSharedRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
                                        String dropoffLocation, int[] riderIds, int driverId) {
         if (riderIds == null || riderIds.length == 0) {
@@ -180,6 +183,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return rideList.addRide(sharedRide);
     }
 
+    // Load riders from CSV file
     public boolean loadRidersFromCSV(String filename) {
         try {
             File file = new File(filename);
@@ -213,6 +217,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
 
+    // Load drivers from CSV file
     public boolean loadDriversFromCSV(String filename) {
         try {
             File file = new File(filename);
@@ -246,6 +251,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
 
+    // Load rides from CSV file
     public boolean loadRidesFromCSV(String filename) {
         try {
             File file = new File(filename);
@@ -260,7 +266,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                 if (line.length() == 0) continue;
 
                 String[] data = line.split(",");
-                if (data.length >= 8) {
+                if (data.length >= 6) {
                     String type = data[0].trim();
                     String pLoc = data[1].trim();
                     IDateTime pTime = DateTime.parse(data[2].trim());
@@ -268,10 +274,10 @@ public class RideSharingSystem implements IRideSharingSystem {
                     String dLoc = data[4].trim();
                     int driverId = Integer.parseInt(data[5].trim());
 
-                    if (type.equalsIgnoreCase("PRIVATE")) {
+                    if (type.equalsIgnoreCase("PRIVATE") && data.length >= 7) {
                         int riderId = Integer.parseInt(data[6].trim());
                         schedulePrivateRide(pLoc, pTime, dTime, dLoc, riderId, driverId);
-                    } else if (type.equalsIgnoreCase("SHARED")) {
+                    } else if (type.equalsIgnoreCase("SHARED") && data.length >= 8) {
                         String[] rIdsStr = data[7].trim().split(";");
                         int[] rIds = new int[rIdsStr.length];
                         for (int i = 0; i < rIdsStr.length; i++) {
