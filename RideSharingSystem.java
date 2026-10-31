@@ -1,4 +1,3 @@
-
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
@@ -15,82 +14,98 @@ public class RideSharingSystem implements IRideSharingSystem {
         rideList = new RideList();
     }
 
+    // Add a new rider to the rider list
     public boolean addRider(IRider rider) {
         if (rider == null)
             return false;
         return riderList.add(rider);
     }
 
+    // Remove a rider by ID
     public boolean removeRider(int riderId) {
         if (riderList == null)
             return false;
         return riderList.removeById(riderId);
     }
 
+    // Search for a rider using ID
     public IRider searchRiderById(int riderId) {
         if (riderList == null)
             return null;
         return riderList.findById(riderId);
     }
 
+    // Search for a rider using email
     public IRider searchRiderByEmail(String email) {
         if (riderList == null)
             return null;
         return riderList.findByEmail(email);
     }
 
+    // Add a new driver to the driver list
     public boolean addDriver(IDriver driver) {
         if (driver == null)
             return false;
         return driverList.add(driver);
     }
 
+    // Remove a driver by ID
     public boolean removeDriver(int driverId) {
         if (driverList == null)
             return false;
         return driverList.removeById(driverId);
     }
 
+    // Search for a driver using ID
     public IDriver searchDriverById(int driverId) {
         if (driverList == null)
             return null;
         return driverList.findById(driverId);
     }
 
+    // Search for a driver using vehicle plate number
     public IDriver searchDriverByVehiclePlate(String vehiclePlate) {
         if (driverList == null)
             return null;
         return driverList.findByVehiclePlate(vehiclePlate);
     }
 
+    // Get all riders in the system
     public LinkedList<IRider> getAllRiders() {
         return riderList.getAll();
     }
 
+    // Get all drivers in the system
     public LinkedList<IDriver> getAllDrivers() {
         return driverList.getAll();
     }
 
+    // Get all rides sorted alphabetically by pickup location
     public LinkedList<IRide> getAllRidesAlphabetically() {
         return rideList.getAllAlphabetically();
     }
 
+    // Search riders by home city
     public LinkedList<IRider> searchRidersByHomeCity(String city) {
         return riderList.findByHomeCity(city);
     }
 
+    // Search riders by full name
     public LinkedList<IRider> searchRidersByName(String name) {
         return riderList.findByName(name);
     }
 
+    // Search drivers by vehicle type
     public LinkedList<IDriver> searchDriversByVehicleType(VehicleType vehicleType) {
         return driverList.findByVehicleType(vehicleType);
     }
 
+    // Search rides by pickup location
     public LinkedList<IRide> searchRidesByPickupLocation(String pickupLocation) {
         return rideList.findByPickupLocation(pickupLocation);
     }
 
+    // Search rides involving a specific rider name
     public LinkedList<IRide> searchRidesByRiderName(String riderFullName) {
         return rideList.findByRiderName(riderFullName);
     }
@@ -133,7 +148,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return participants;
     }
 
-    // Schedule a private ride and save it to the driver's history
+    // Schedule a private ride and save it to the drivers history
     public boolean schedulePrivateRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
                                         String dropoffLocation, int riderId, int driverId) {
         IRider rider = riderList.findById(riderId);
@@ -150,10 +165,14 @@ public class RideSharingSystem implements IRideSharingSystem {
             driver.getRideHistory().insert(privateRide);
         }
 
+        if (rider.getRideHistory() != null) {
+            rider.getRideHistory().insert(privateRide);
+        }
+
         return rideList.addRide(privateRide);
     }
 
-    // Schedule a shared ride and save it to the driver's history
+    // Schedule a shared ride and save it to the drivers history
     public boolean scheduleSharedRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
                                        String dropoffLocation, int[] riderIds, int driverId) {
         if (riderIds == null || riderIds.length == 0) {
@@ -174,6 +193,10 @@ public class RideSharingSystem implements IRideSharingSystem {
                 return false;
             }
             sharedRide.addParticipant(rider);
+
+            if (rider.getRideHistory() != null) {
+                rider.getRideHistory().insert(sharedRide);
+            }
         }
 
         if (driver.getRideHistory() != null) {
@@ -183,12 +206,13 @@ public class RideSharingSystem implements IRideSharingSystem {
         return rideList.addRide(sharedRide);
     }
 
-    // Load riders from CSV file
+    // Load riders from CSV file line by line
     public boolean loadRidersFromCSV(String filename) {
         try {
             File file = new File(filename);
             Scanner scanner = new Scanner(file);
 
+            // Skip header line
             if (scanner.hasNextLine()) {
                 scanner.nextLine();
             }
@@ -217,12 +241,13 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
 
-    // Load drivers from CSV file
+    // Load drivers from CSV file line by line
     public boolean loadDriversFromCSV(String filename) {
         try {
             File file = new File(filename);
             Scanner scanner = new Scanner(file);
 
+            // Skip header line
             if (scanner.hasNextLine()) {
                 scanner.nextLine();
             }
@@ -251,12 +276,13 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
 
-    // Load rides from CSV file
+    // Load rides from CSV file line by line
     public boolean loadRidesFromCSV(String filename) {
         try {
             File file = new File(filename);
             Scanner scanner = new Scanner(file);
 
+            // Skip header line
             if (scanner.hasNextLine()) {
                 scanner.nextLine();
             }
