@@ -114,7 +114,7 @@ public class MAIN_R {
                             if (system.addRider(rider)) {
                                 System.out.println("Rider added successfully.");
                             } else {
-                                System.out.println("Failed to add rider (duplicate ID or error).");
+                                System.out.println("Failed to add rider (duplicate ID or email).");
                             }
                             riderAdded = true;
                         } catch (IllegalArgumentException e) {

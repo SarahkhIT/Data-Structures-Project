@@ -18,7 +18,10 @@ public class RideSharingSystem implements IRideSharingSystem {
     public boolean addRider(IRider rider) {
         if (rider == null)
             return false;
-        return riderList.add(rider);
+        if (riderList.findByEmail(rider.getEmail()) != null) {
+            return false; // Duplicate email found, insertion fails.
+        }
+        return riderList.add(rider); // Add already checks for duplicate ID, so no need to check again here.
     }
 
     // Remove a rider by ID
