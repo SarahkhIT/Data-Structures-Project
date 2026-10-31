@@ -38,7 +38,6 @@ public class MAIN_R {
     public static void main(String[] args) {
         IRideSharingSystem system = new RideSharingSystem();
 
-        
         system.loadRidersFromCSV("riders_100.csv");
         system.loadDriversFromCSV("drivers_30.csv");
         system.loadRidesFromCSV("rides_40.csv");
@@ -52,7 +51,7 @@ public class MAIN_R {
 
             if (scanner.hasNextInt()) {
                 choice = scanner.nextInt();
-                scanner.nextLine(); 
+                scanner.nextLine();
             } else {
                 scanner.nextLine();
                 continue;
@@ -82,20 +81,25 @@ public class MAIN_R {
                     String rName = scanner.nextLine().trim();
                     System.out.print("Enter phone number (10 digits): ");
                     String rPhone = scanner.nextLine().trim();
-                    System.out.print("Enter email: ");
-                    String rEmail = scanner.nextLine().trim();
                     System.out.print("Enter home city: ");
                     String rCity = scanner.nextLine().trim();
 
-                    try {
-                        Rider rider = new Rider(rId, rName, rPhone, new LinkedList<IRide>(), rEmail, rCity);
-                        if (system.addRider(rider)) {
-                            System.out.println("Rider added successfully.");
-                        } else {
-                            System.out.println("Failed to add rider (duplicate ID or error).");
+                    // keep asking for email until user enters a valid format
+                    boolean riderAdded = false;
+                    while (!riderAdded) {
+                        System.out.print("Enter email: ");
+                        String rEmail = scanner.nextLine().trim();
+                        try {
+                            Rider rider = new Rider(rId, rName, rPhone, new LinkedList<IRide>(), rEmail, rCity);
+                            if (system.addRider(rider)) {
+                                System.out.println("Rider added successfully.");
+                            } else {
+                                System.out.println("Failed to add rider (duplicate ID or error).");
+                            }
+                            riderAdded = true;
+                        } catch (IllegalArgumentException e) {
+                            System.out.println("Error: " + e.getMessage() + ". Please try again.");
                         }
-                    } catch (IllegalArgumentException e) {
-                        System.out.println("Error: " + e.getMessage());
                     }
                     break;
 
@@ -121,21 +125,27 @@ public class MAIN_R {
                     String dName = scanner.nextLine().trim();
                     System.out.print("Enter phone number (10 digits): ");
                     String dPhone = scanner.nextLine().trim();
-                    System.out.print("Enter vehicle plate (e.g. ABC1234): ");
-                    String dPlate = scanner.nextLine().trim();
-                    System.out.print("Enter vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
-                    String dTypeStr = scanner.nextLine().trim().toUpperCase();
 
-                    try {
-                        VehicleType vt = VehicleType.valueOf(dTypeStr);
-                        Driver driver = new Driver(dId, dName, dPhone, new LinkedList<IRide>(), dPlate, vt);
-                        if (system.addDriver(driver)) {
-                            System.out.println("Driver added successfully.");
-                        } else {
-                            System.out.println("Failed to add driver (duplicate ID, plate, or error).");
+                    // keep asking for vehicle info until inputs are valid
+                    boolean driverAdded = false;
+                    while (!driverAdded) {
+                        System.out.print("Enter vehicle plate (e.g. ABC1234): ");
+                        String dPlate = scanner.nextLine().trim();
+                        System.out.print("Enter vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
+                        String dTypeStr = scanner.nextLine().trim().toUpperCase();
+
+                        try {
+                            VehicleType vt = VehicleType.valueOf(dTypeStr);
+                            Driver driver = new Driver(dId, dName, dPhone, new LinkedList<IRide>(), dPlate, vt);
+                            if (system.addDriver(driver)) {
+                                System.out.println("Driver added successfully.");
+                            } else {
+                                System.out.println("Failed to add driver (duplicate ID, plate, or error).");
+                            }
+                            driverAdded = true;
+                        } catch (IllegalArgumentException e) {
+                            System.out.println("Error: " + e.getMessage() + ". Please try again.");
                         }
-                    } catch (IllegalArgumentException e) {
-                        System.out.println("Error: " + e.getMessage());
                     }
                     break;
 
