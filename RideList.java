@@ -1,4 +1,3 @@
-
 public class RideList implements IRideList {
 
     private LinkedList<IRide> all_rides;
@@ -32,7 +31,7 @@ public class RideList implements IRideList {
         while (true) {
             IRide current = all_rides.retrieve();
             if (ride.compareTo(current) < 0) {
-                all_rides.insert_before_current(ride);
+                all_rides.insert(ride);
                 return true;
             }
             if (all_rides.last()) {
