@@ -24,7 +24,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         return riderList.add(rider); // Add already checks for duplicate ID, so no need to check again here.
     }
 
-    // Remove a rider by ID
+    // Remove a rider by ID and perform cascade deletion of associated rides
     public boolean removeRider(int riderId) {
         if (riderList == null)
             return false;
@@ -262,7 +262,7 @@ public class RideSharingSystem implements IRideSharingSystem {
     }
 
     // Schedule a shared ride after checking for conflicts and save it to the
-    // driver's and rider's histories
+    // driver's and riders' histories
     public boolean scheduleSharedRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
             String dropoffLocation, int[] riderIds, int driverId) {
         if (riderIds == null || riderIds.length == 0) {
