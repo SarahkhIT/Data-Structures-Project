@@ -14,7 +14,7 @@ public class DriverList implements IDriverList {
 
         Node<IDriver> temp = new Node<IDriver>(driver);
 
-        // if list is empty or new rider's ID is smaller than head's ID, insert at head
+        // if list is empty or new driver's ID is smaller than head's ID, insert at head
         if (head == null || driver.getId() < head.data.getId()) {
             temp.next = head;
             head = temp;
@@ -23,7 +23,8 @@ public class DriverList implements IDriverList {
             return true;
         }
 
-        // Check if rider is duplicate of head first since the while loop below will not
+        // Check if driver is duplicate of head first since the while loop below will
+        // not
         // traverse over head
         if (head.data.getId() == driver.getId()) {
             current = head; // Point cursor to the duplicate, to mimic the behaviour of if it had just been
@@ -31,7 +32,7 @@ public class DriverList implements IDriverList {
             return false;
         }
 
-        // Traverse to find the possible position by rider ID
+        // Traverse to find the possible position by driver ID
         current = head;
         while (current.next != null && current.next.data.getId() < driver.getId())
             current = current.next;
@@ -39,7 +40,7 @@ public class DriverList implements IDriverList {
         /*
          * Check for duplicate ID before inserting since after the traversal above, we
          * guarantee current.next is
-         * null, greater than (succeful insertion), or equal to (failed insertion)
+         * null, greater than (successful insertion), or equal to (failed insertion)
          */
         if (current.next != null && current.next.data.getId() == driver.getId()) {
             current = current.next; // Point cursor to the duplicate, to mimic proper insert behavior
