@@ -13,7 +13,7 @@ public class RideList implements IRideList {
 
     // Return the total number of stored rides
     public int size() {
-        return all_rides.size(); 
+        return all_rides.size();
     }
 
     // Add a new ride in alphabetical order by pickup location
@@ -39,13 +39,12 @@ public class RideList implements IRideList {
             all_rides.findNext();
         }
         current = all_rides.retrieve();
-        if (ride.compareTo(current) < 0){
+        if (ride.compareTo(current) < 0) {
             all_rides.update(ride);
             all_rides.insert(current);
-        }else
+        } else
             all_rides.insert(ride);
         return true;
-        
 
     }
 
@@ -80,7 +79,8 @@ public class RideList implements IRideList {
         all_rides.findFirst();
         while (true) {
             IRide current = all_rides.retrieve();
-            if (current != null && current.getPickupLocation() != null && current.getPickupLocation().equalsIgnoreCase(pickupLocation)) {
+            if (current != null && current.getPickupLocation() != null
+                    && current.getPickupLocation().equalsIgnoreCase(pickupLocation)) {
                 result.insert(current);
             }
 
@@ -94,7 +94,8 @@ public class RideList implements IRideList {
 
     // check if a rider name matches the rider in a private ride
     private boolean isRiderInPrivateRide(IPrivateRide ride, String riderFullName) {
-        return ride != null && ride.getRider() != null && ride.getRider().getName() != null && ride.getRider().getName().equalsIgnoreCase(riderFullName);
+        return ride != null && ride.getRider() != null && ride.getRider().getName() != null
+                && ride.getRider().getName().equalsIgnoreCase(riderFullName);
     }
 
     // check if a rider name is among participants in a shared ride

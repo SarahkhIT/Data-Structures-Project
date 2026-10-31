@@ -42,13 +42,12 @@ public class RideSharingSystem implements IRideSharingSystem {
                         if (sharedRide.isEmpty()) {
                             rideList.removeRideById(ride.getRideId());
                         }
-                    }
-                    else if (ride instanceof IPrivateRide) {
+                    } else if (ride instanceof IPrivateRide) {
                         IPrivateRide privateRide = (IPrivateRide) ride;
                         if (privateRide.getRider().getId() == riderId) {
                             rideList.removeRideById(ride.getRideId());
                         }
-                
+
                     }
                     if (allRides.last()) {
                         break;
@@ -57,7 +56,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                 }
             }
         }
-                return riderList.removeById(riderId);
+        return riderList.removeById(riderId);
     }
 
     // Search for a rider using ID
@@ -228,9 +227,10 @@ public class RideSharingSystem implements IRideSharingSystem {
         return false;
     }
 
-    // Schedule a private ride after checking for conflicts and save it to the driver's and rider's histories
+    // Schedule a private ride after checking for conflicts and save it to the
+    // driver's and rider's histories
     public boolean schedulePrivateRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
-                                        String dropoffLocation, int riderId, int driverId) {
+            String dropoffLocation, int riderId, int driverId) {
         IRider rider = riderList.findById(riderId);
         IDriver driver = driverList.findById(driverId);
 
@@ -249,7 +249,7 @@ public class RideSharingSystem implements IRideSharingSystem {
 
         IPrivateRide privateRide = new PrivateRide(pickupLocation, dropoffLocation, pickupTime, dropoffTime, rider);
         privateRide.setDriver(driver);
-        
+
         if (driver.getRideHistory() != null) {
             driver.getRideHistory().insert(privateRide);
         }
@@ -261,9 +261,10 @@ public class RideSharingSystem implements IRideSharingSystem {
         return rideList.addRide(privateRide);
     }
 
-        // Schedule a shared ride after checking for conflicts and save it to the driver's and rider's histories
+    // Schedule a shared ride after checking for conflicts and save it to the
+    // driver's and rider's histories
     public boolean scheduleSharedRide(String pickupLocation, IDateTime pickupTime, IDateTime dropoffTime,
-                                       String dropoffLocation, int[] riderIds, int driverId) {
+            String dropoffLocation, int[] riderIds, int driverId) {
         if (riderIds == null || riderIds.length == 0) {
             return false;
         }
@@ -314,33 +315,31 @@ public class RideSharingSystem implements IRideSharingSystem {
             File file = new File(filename);
             Scanner scanner = new Scanner(file);
 
-            
-
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine().trim();
-                if (line.length() == 0) continue;
+                if (line.length() == 0)
+                    continue;
 
                 String[] data = line.split(",");
                 if (data.length >= 5) {
-                    try{ 
-                    int id = Integer.parseInt(data[0].trim());
-                    String name = data[1].trim();
-                    String email = data[2].trim();
-                    String phone = data[3].trim();
-                    String city = data[4].trim();
+                    try {
+                        int id = Integer.parseInt(data[0].trim());
+                        String name = data[1].trim();
+                        String email = data[2].trim();
+                        String phone = data[3].trim();
+                        String city = data[4].trim();
 
-                    Rider rider = new Rider(id, name, phone, new LinkedList<IRide>(), email, city);
-                    addRider(rider);
-                    }
-                    catch (IllegalArgumentException e) {
-                     // Handle invalid data format, skip this rider and continue
+                        Rider rider = new Rider(id, name, phone, new LinkedList<IRide>(), email, city);
+                        addRider(rider);
+                    } catch (IllegalArgumentException e) {
+                        // Handle invalid data format, skip this rider and continue
                     }
                 }
             }
             scanner.close();
             return true;
         } catch (FileNotFoundException e) {
-            
+
             return false;
         }
     }
@@ -351,33 +350,31 @@ public class RideSharingSystem implements IRideSharingSystem {
             File file = new File(filename);
             Scanner scanner = new Scanner(file);
 
-            
-
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine().trim();
-                if (line.length() == 0) continue;
+                if (line.length() == 0)
+                    continue;
 
                 String[] data = line.split(",");
                 if (data.length >= 5) {
-                    try{
-                    int id = Integer.parseInt(data[0].trim());
-                    String name = data[1].trim();
-                    String phone = data[2].trim();
-                    String plate = data[3].trim();
-                    VehicleType vt = VehicleType.valueOf(data[4].trim().toUpperCase());
+                    try {
+                        int id = Integer.parseInt(data[0].trim());
+                        String name = data[1].trim();
+                        String phone = data[2].trim();
+                        String plate = data[3].trim();
+                        VehicleType vt = VehicleType.valueOf(data[4].trim().toUpperCase());
 
-                    Driver driver = new Driver(id, name, phone, new LinkedList<IRide>(), plate, vt);
-                    addDriver(driver);
-                    }
-                    catch (IllegalArgumentException e) {
-                     // Handle invalid data format, skip this driver and continue
+                        Driver driver = new Driver(id, name, phone, new LinkedList<IRide>(), plate, vt);
+                        addDriver(driver);
+                    } catch (IllegalArgumentException e) {
+                        // Handle invalid data format, skip this driver and continue
                     }
                 }
             }
             scanner.close();
             return true;
         } catch (FileNotFoundException e) {
-            
+
             return false;
         }
     }
@@ -388,43 +385,41 @@ public class RideSharingSystem implements IRideSharingSystem {
             File file = new File(filename);
             Scanner scanner = new Scanner(file);
 
-            
-
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine().trim();
-                if (line.length() == 0) continue;
+                if (line.length() == 0)
+                    continue;
 
                 String[] data = line.split(",");
                 if (data.length >= 6) {
-                    try{
-                    String type = data[0].trim();
-                    String pLoc = data[1].trim();
-                    IDateTime pTime = DateTime.parse(data[2].trim());
-                    IDateTime dTime = DateTime.parse(data[3].trim());
-                    String dLoc = data[4].trim();
-                    int driverId = Integer.parseInt(data[5].trim());
+                    try {
+                        String type = data[0].trim();
+                        String pLoc = data[1].trim();
+                        IDateTime pTime = DateTime.parse(data[2].trim());
+                        IDateTime dTime = DateTime.parse(data[3].trim());
+                        String dLoc = data[4].trim();
+                        int driverId = Integer.parseInt(data[5].trim());
 
-                    if (type.equalsIgnoreCase("PRIVATE") && data.length >= 7) {
-                        int riderId = Integer.parseInt(data[6].trim());
-                        schedulePrivateRide(pLoc, pTime, dTime, dLoc, riderId, driverId);
-                    } else if (type.equalsIgnoreCase("SHARED") && data.length >= 7) {
-                        String[] rIdsStr = data[6].trim().split(";");
-                        int[] rIds = new int[rIdsStr.length];
-                        for (int i = 0; i < rIdsStr.length; i++) {
-                            rIds[i] = Integer.parseInt(rIdsStr[i].trim());
+                        if (type.equalsIgnoreCase("PRIVATE") && data.length >= 7) {
+                            int riderId = Integer.parseInt(data[6].trim());
+                            schedulePrivateRide(pLoc, pTime, dTime, dLoc, riderId, driverId);
+                        } else if (type.equalsIgnoreCase("SHARED") && data.length >= 7) {
+                            String[] rIdsStr = data[6].trim().split(";");
+                            int[] rIds = new int[rIdsStr.length];
+                            for (int i = 0; i < rIdsStr.length; i++) {
+                                rIds[i] = Integer.parseInt(rIdsStr[i].trim());
+                            }
+                            scheduleSharedRide(pLoc, pTime, dTime, dLoc, rIds, driverId);
                         }
-                        scheduleSharedRide(pLoc, pTime, dTime, dLoc, rIds, driverId);
-                    }
-                }
-                catch (Exception e) {
-                     // Handle invalid data format, skip this ride and continue
+                    } catch (Exception e) {
+                        // Handle invalid data format, skip this ride and continue
                     }
                 }
             }
             scanner.close();
             return true;
         } catch (FileNotFoundException e) {
-            
+
             return false;
         }
     }

@@ -1,18 +1,22 @@
-public class SharedRide extends Ride implements ISharedRide {   
+public class SharedRide extends Ride implements ISharedRide {
     private LinkedList<IRider> participants;
     private int participantCount;
-// Constructor for SharedRide class that initializes the ride's attributes and creates an empty list of participants
-    public SharedRide(String pickupLocation, String dropoffLocation, IDateTime pickupTime, IDateTime dropoffTime){
+
+    // Constructor for SharedRide class that initializes the ride's attributes and
+    // creates an empty list of participants
+    public SharedRide(String pickupLocation, String dropoffLocation, IDateTime pickupTime, IDateTime dropoffTime) {
         super(pickupLocation, dropoffLocation, pickupTime, dropoffTime);
-        participants = new LinkedList<IRider>(); 
+        participants = new LinkedList<IRider>();
         participantCount = 0;
     }
-// Returns the list of participants in this shared ride
-    public LinkedList<IRider> getParticipants(){
+
+    // Returns the list of participants in this shared ride
+    public LinkedList<IRider> getParticipants() {
         return participants;
     }
-// Returns the number of participants in this shared ride
-    public boolean addParticipant(IRider rider){  
+
+    // Returns the number of participants in this shared ride
+    public boolean addParticipant(IRider rider) {
         if (rider == null || hasRider(rider.getId()))
             return false;
 
@@ -21,56 +25,63 @@ public class SharedRide extends Ride implements ISharedRide {
         participantCount++;
         return true;
     }
-// Removes a participant from the shared ride by their rider ID, returns true if successful, false if the rider was not found
+
+    // Removes a participant from the shared ride by their rider ID, returns true if
+    // successful, false if the rider was not found
     public boolean removeParticipantById(int riderId) {
         participants.findFirst();
         IRider currentRider = participants.retrieve();
-        while (currentRider != null){
-            if (currentRider.getId() == riderId){
+        while (currentRider != null) {
+            if (currentRider.getId() == riderId) {
                 participants.remove();
                 participantCount--;
                 return true;
             }
             if (participants.last()) {
-                return false; 
+                return false;
             }
             participants.findNext();
             currentRider = participants.retrieve();
         }
         return false;
     }
-// Removes a participant from the shared ride by their email address, returns true if successful, false if the rider was not found
+
+    // Removes a participant from the shared ride by their email address, returns
+    // true if successful, false if the rider was not found
     public boolean isEmpty() {
         return participants.empty();
     }
-// Checks if the shared ride has no participants
+
+    // Checks if the shared ride has no participants
     public boolean hasRider(int riderId) {
         if (participants.empty())
             return false;
 
         participants.findFirst();
         IRider currentRider = participants.retrieve();
-        
+
         while (currentRider != null) {
             if (currentRider.getId() == riderId) {
                 return true;
             }
             if (participants.last()) {
-                return false; 
+                return false;
             }
             participants.findNext();
             currentRider = participants.retrieve();
         }
         return false;
     }
-// String representation of the shared ride, including ride ID, pickup and dropoff locations and times, driver ID, and number of participants
+
+    // String representation of the shared ride, including ride ID, pickup and
+    // dropoff locations and times, driver ID, and number of participants
     public String toString() {
         String driverInfo = (getDriver() != null) ? (getDriver().getId() + "") : "None";
 
-        return String.format("SharedRide ID: %d, Pickup: %s (%s), Dropoff: %s (%s), Driver ID: %s, Participants: %d", 
-                             getRideId(), 
-                             getPickupLocation(), getPickupTime().format(), 
-                             getDropoffLocation(), getDropoffTime().format(), 
-                             driverInfo, participantCount);
+        return String.format("SharedRide ID: %d, Pickup: %s (%s), Dropoff: %s (%s), Driver ID: %s, Participants: %d",
+                getRideId(),
+                getPickupLocation(), getPickupTime().format(),
+                getDropoffLocation(), getDropoffTime().format(),
+                driverInfo, participantCount);
     }
 }
