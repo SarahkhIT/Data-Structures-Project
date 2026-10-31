@@ -9,7 +9,7 @@ public abstract class Ride implements IRide {
     private final IDateTime pickupTime;
     private final IDateTime dropoffTime;
     private IDriver driver;
-
+// Constructor for Ride class that initializes the ride's attributes and assigns a unique ride ID
     public Ride(String pickupLocation, String dropoffLocation, IDateTime pickupTime, IDateTime dropoffTime){
         // Assign the current value of the counter and then increment it
         this.rideId = idCounter++;
@@ -18,7 +18,7 @@ public abstract class Ride implements IRide {
         this.pickupTime = pickupTime;
         this.dropoffTime = dropoffTime;
     }
-
+// Setters and getters for the ride's attributes, including pickup and dropoff locations, pickup and dropoff times, and the assigned driver
     public int getRideId(){
         return rideId;
     }
@@ -54,10 +54,12 @@ public abstract class Ride implements IRide {
     public void setDriver(IDriver driver){
         this.driver = driver;
     }
-
+    // compares rides alphabetically by pickup location
+    @Override
     public int compareTo(IRide other){
         return this.pickupLocation.compareTo(other.getPickupLocation());
     }
-    
+    // Abstract method to check whether a rider participates in this ride, to be implemented by subclasses
+    @Override
     public abstract boolean hasRider(int riderId);
 }

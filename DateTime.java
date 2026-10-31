@@ -1,6 +1,6 @@
 public class DateTime implements IDateTime{
    private final int year, month, day, hour, minute;
-
+// Constructor for DateTime class that takes year, month, day, hour, and minute as parameters
    public DateTime(int y, int m, int d, int h, int min){
     if (y < 2020 || y > 2999)
         throw new IllegalArgumentException("Year must be between 2020 and 2999.");
@@ -30,7 +30,7 @@ public class DateTime implements IDateTime{
     hour = h;
     minute = min; 
    }
-
+// Setters and getters for year, month, day, hour, and minute
     public int getYear(){
         return year;
     }
@@ -50,11 +50,11 @@ public class DateTime implements IDateTime{
     public int getMinute(){
         return minute;
     }
-    
+    // Formats the date and time as a string in the format "MM/DD/YYYY HH:MM"
     public String format(){
         return String.format("%02d/%02d/%d %02d:%02d", month, day, year, hour, minute);
     }
-
+// Compares this DateTime object with another IDateTime object chronologically
     public int compareTo(IDateTime other){
         if (year != other.getYear())
             return year - other.getYear();
@@ -66,7 +66,7 @@ public class DateTime implements IDateTime{
             return hour - other.getHour();
         return minute - other.getMinute();
     }
-
+// Parses a string representation of a date and time in the format "MM/DD/YYYY HH:MM" and returns a new DateTime object
     public static DateTime parse(String dateTime){
         String[] parts = dateTime.trim().split(" ");
         String[] date = parts[0].split("/");
