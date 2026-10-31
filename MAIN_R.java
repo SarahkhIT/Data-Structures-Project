@@ -1,4 +1,3 @@
-
 import java.util.Scanner;
 
 public class MAIN_R {
@@ -39,7 +38,7 @@ public class MAIN_R {
     public static void main(String[] args) {
         IRideSharingSystem system = new RideSharingSystem();
 
-        // Startup automatic loading
+        
         system.loadRidersFromCSV("riders_100.csv");
         system.loadDriversFromCSV("drivers_30.csv");
         system.loadRidesFromCSV("rides_40.csv");
@@ -53,7 +52,7 @@ public class MAIN_R {
 
             if (scanner.hasNextInt()) {
                 choice = scanner.nextInt();
-                scanner.nextLine(); // consume newline
+                scanner.nextLine(); 
             } else {
                 scanner.nextLine();
                 continue;
@@ -89,7 +88,7 @@ public class MAIN_R {
                     String rCity = scanner.nextLine().trim();
 
                     try {
-                        Rider rider = new Rider(rId, rName, rPhone, rEmail, rCity);
+                        Rider rider = new Rider(rId, rName, rPhone, new LinkedList<IRide>(), rEmail, rCity);
                         if (system.addRider(rider)) {
                             System.out.println("Rider added successfully.");
                         } else {
@@ -129,7 +128,7 @@ public class MAIN_R {
 
                     try {
                         VehicleType vt = VehicleType.valueOf(dTypeStr);
-                        Driver driver = new Driver(dId, dName, dPhone, dPlate, vt);
+                        Driver driver = new Driver(dId, dName, dPhone, new LinkedList<IRide>(), dPlate, vt);
                         if (system.addDriver(driver)) {
                             System.out.println("Driver added successfully.");
                         } else {
@@ -168,9 +167,9 @@ public class MAIN_R {
                     System.out.print("Enter pickup location: ");
                     String pLocation = scanner.nextLine().trim();
                     System.out.print("Enter pickup time (MM/DD/YYYY HH:MM): ");
-                    DateTime pTime = DateTime.parse(scanner.nextLine().trim());
+                    IDateTime pTime = DateTime.parse(scanner.nextLine().trim());
                     System.out.print("Enter dropoff time (MM/DD/YYYY HH:MM): ");
-                    DateTime dTime = DateTime.parse(scanner.nextLine().trim());
+                    IDateTime dTime = DateTime.parse(scanner.nextLine().trim());
                     System.out.print("Enter dropoff location: ");
                     String dLocation = scanner.nextLine().trim();
                     System.out.print("Enter driver ID: ");
