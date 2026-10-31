@@ -90,6 +90,7 @@ public class MAIN_R {
                         System.out.print("Enter email: ");
                         String rEmail = scanner.nextLine().trim();
                         try {
+                            //by Order: id, name, phoneNo, rideHistory, email, homeCity
                             Rider rider = new Rider(rId, rName, rPhone, new LinkedList<IRide>(), rEmail, rCity);
                             if (system.addRider(rider)) {
                                 System.out.println("Rider added successfully.");
@@ -136,6 +137,7 @@ public class MAIN_R {
 
                         try {
                             VehicleType vt = VehicleType.valueOf(dTypeStr);
+                            //by Order: id, name, phoneNo, rideHistory, vehiclePlate, vehicleType
                             Driver driver = new Driver(dId, dName, dPhone, new LinkedList<IRide>(), dPlate, vt);
                             if (system.addDriver(driver)) {
                                 System.out.println("Driver added successfully.");
@@ -176,10 +178,29 @@ public class MAIN_R {
                     String rideType = scanner.nextLine().trim().toUpperCase();
                     System.out.print("Enter pickup location: ");
                     String pLocation = scanner.nextLine().trim();
-                    System.out.print("Enter pickup time (MM/DD/YYYY HH:MM): ");
-                    IDateTime pTime = DateTime.parse(scanner.nextLine().trim());
-                    System.out.print("Enter dropoff time (MM/DD/YYYY HH:MM): ");
-                    IDateTime dTime = DateTime.parse(scanner.nextLine().trim());
+
+                    // keep asking for valid date/time formats using try+catch
+                    IDateTime pTime = null;
+                    IDateTime dTime = null;
+
+                    while (pTime == null) {
+                        System.out.print("Enter pickup time (MM/DD/YYYY HH:MM): ");
+                        try {
+                            pTime = DateTime.parse(scanner.nextLine().trim());
+                        } catch (Exception e) {
+                            System.out.println("Invalid date format. Please use MM/DD/YYYY HH:MM");
+                        }
+                    }
+
+                    while (dTime == null) {
+                        System.out.print("Enter dropoff time (MM/DD/YYYY HH:MM): ");
+                        try {
+                            dTime = DateTime.parse(scanner.nextLine().trim());
+                        } catch (Exception e) {
+                            System.out.println("Invalid date format. Please use MM/DD/YYYY HH:MM");
+                        }
+                    }
+
                     System.out.print("Enter dropoff location: ");
                     String dLocation = scanner.nextLine().trim();
                     System.out.print("Enter driver ID: ");
