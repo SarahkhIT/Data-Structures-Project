@@ -83,7 +83,17 @@ public class MAIN_R {
                 case 4:
                     // Read rider details and prompt until email is valid
                     System.out.print("Enter rider ID: ");
-                    int rId = Integer.parseInt(scanner.nextLine().trim());
+                    int rId;
+                    while (true) //ID is only numbers
+                    { System.out.print("Enter rider ID: ");
+                        try {
+                            rId = Integer.parseInt(scanner.nextLine().trim());
+                            break; // Exit loop if input is valid
+                        } catch (NumberFormatException e) {
+                            System.out.println("ID must only contain numbers, try again.");
+                        }
+                    }
+
                     System.out.print("Enter full name: ");
                     String rName = scanner.nextLine().trim();
                     System.out.print("Enter phone number (10 digits): ");
@@ -129,7 +139,15 @@ public class MAIN_R {
                 case 7:
                     // Read driver info and handle vehicle input validation
                     System.out.print("Enter driver ID: ");
-                    int dId = Integer.parseInt(scanner.nextLine().trim());
+                    int dId;
+                    while (true) {
+                        try {
+                            dId = Integer.parseInt(scanner.nextLine().trim());
+                            break;
+                        } catch (NumberFormatException e) {
+                            System.out.println("Invalid ID. Please enter a valid integer.");
+                        }
+                    }
                     System.out.print("Enter full name: ");
                     String dName = scanner.nextLine().trim();
                     System.out.print("Enter phone number (10 digits): ");
@@ -215,23 +233,48 @@ public class MAIN_R {
 
                     System.out.print("Enter dropoff location: ");
                     String dLocation = scanner.nextLine().trim();
-                    System.out.print("Enter driver ID: ");
-                    int driverId = Integer.parseInt(scanner.nextLine().trim());
+                    int driverId;
+                    while (true) //ID is only numbers
+                    { System.out.print("Enter driver ID: ");
+                        try {
+                            driverId = Integer.parseInt(scanner.nextLine().trim());
+                            break; // Exit loop if input is valid
+                        } catch (NumberFormatException e) {
+                            System.out.println("ID must only contain numbers, try again.");
+                        }
+                    }
 
                     if (rideType.startsWith("P")) {
-                        System.out.print("Enter rider ID: ");
-                        int riderId = Integer.parseInt(scanner.nextLine().trim());
+                        int riderId;
+                    while (true) //ID is only numbers
+                    { System.out.print("Enter rider ID: ");
+                        try {
+                            riderId = Integer.parseInt(scanner.nextLine().trim());
+                            break; // Exit loop if input is valid
+                        } catch (NumberFormatException e) {
+                            System.out.println("ID must only contain numbers, try again.");
+                        }
+                    }
                         if (system.schedulePrivateRide(pLocation, pTime, dTime, dLocation, riderId, driverId)) {
                             System.out.println("Private ride scheduled successfully.");
                         } else {
                             System.out.println("Failed to schedule private ride (conflict or invalid user).");
                         }
                     } else if (rideType.startsWith("S")) {
-                        System.out.print("Enter rider IDs separated by semicolons (e.g. 10;15;22): ");
-                        String[] rStr = scanner.nextLine().trim().split(";");
-                        int[] riderIds = new int[rStr.length];
-                        for (int i = 0; i < rStr.length; i++) {
-                            riderIds[i] = Integer.parseInt(rStr[i].trim());
+                        int [] riderIds;
+                        while (true) {
+                            System.out.print("Enter rider IDs (comma-separated): ");
+                            String[] rIdsStr = scanner.nextLine().trim().split(",");
+                            try{
+                                riderIds = new int[rIdsStr.length];
+                                for (int i = 0; i < rIdsStr.length; i++) {
+                                    riderIds[i] = Integer.parseInt(rIdsStr[i].trim());
+                                }
+                                break; // Exit loop if input is valid
+                            } catch (NumberFormatException e) {
+                                System.out.println("IDs must only contain numbers, try again.");
+                            }
+                            
                         }
                         if (system.scheduleSharedRide(pLocation, pTime, dTime, dLocation, riderIds, driverId)) {
                             System.out.println("Shared ride scheduled successfully.");
