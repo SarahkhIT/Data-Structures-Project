@@ -1,16 +1,16 @@
 
 public abstract class Person implements IPerson {
-    public final int id;
+    private final int id;
     private String name;
     private String phoneNo;
-    private LinkedList<IRide> rideHistory;
+    private IBST<ITimeSlot, IRide> schedule;
 
     // Constructor for the Person class
-    public Person(int id, String name, String phoneNo, LinkedList<IRide> rideHistory) {
+    public Person(int id, String name, String phoneNo) {
         this.id = id;
         this.name = name;
         setPhoneNumber(phoneNo);
-        this.rideHistory = rideHistory;
+        schedule = new BST<ITimeSlot, IRide>();
     }
 
     // Returns the unique ID of the person
@@ -23,10 +23,7 @@ public abstract class Person implements IPerson {
         return name;
     }
 
-    // Sets the name of the person
-    public void setName(String name) {
-        this.name = name;
-    }
+    
 
     // Returns the phone number of the person
     public String getPhoneNumber() {
@@ -47,15 +44,15 @@ public abstract class Person implements IPerson {
         phoneNo = phoneNumber;
     }
 
-    // Returns the ride history of the person
-    public LinkedList<IRide> getRideHistory() {
-        return rideHistory;
+    // Returns persons schedule as a binary search tree of time slots and associated rides
+    public IBST<ITimeSlot, IRide> getSchedule() {
+        return schedule;
     }
 
     // Returns a string representation of the person, including name, ID, phone
-    // number, and ride history
+    // number, and the number of rides in their schedule
     public String toString() {
         return "Name: " + name + " | ID: " + id + " | Phone Number: " + phoneNo + " | Rides: "
-                + getRideHistory().size();
+                + schedule.size();
     }
 }

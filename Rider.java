@@ -6,8 +6,8 @@ public class Rider extends Person implements IRider {
 
     // Constructor for the Rider class, initializes the rider's attributes and calls
     // the superclass constructor
-    public Rider(int id, String name, String phoneNo, LinkedList<IRide> rideHistory, String email, String homeCity) {
-        super(id, name, phoneNo, rideHistory);
+    public Rider(int id, String name, String email, String phoneNo, String homeCity) {
+        super(id, name, phoneNo);
         setEmail(email);
         this.homeCity = homeCity;
     }
@@ -19,7 +19,10 @@ public class Rider extends Person implements IRider {
 
     // Sets the email address of the rider with a check for validity (must contain
     // '@' character)
-    public void setEmail(String email) {
+    private void setEmail(String email) {
+        if (email == null || email.isEmpty()) {
+            throw new IllegalArgumentException("Email must not be null or empty.");
+        }
         for (int i = 0; i < email.length(); i++) {
             if (email.charAt(i) == '@') {
                 this.email = email;
@@ -35,10 +38,7 @@ public class Rider extends Person implements IRider {
         return homeCity;
     }
 
-    // Sets the home city of the rider
-    public void setHomeCity(String homeCity) {
-        this.homeCity = homeCity;
-    }
+   
 
     // Compares this rider with another rider based on rider ID, returning a
     // negative integer, zero, or a positive integer as this rider's ID is less
