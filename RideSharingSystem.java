@@ -59,7 +59,7 @@ public class RideSharingSystem implements IRideSharingSystem {
     }
 
 
-    public LinkedLIst<IRider> getAllRiders()
+    public LinkedList<IRider> getAllRiders()
     {
     return ridersById.inOrder();
     }
@@ -74,4 +74,49 @@ public class RideSharingSystem implements IRideSharingSystem {
             return ridersById.retrieve();
         return null;
     }
+
+    public IDriver searchDriverById(int driverId) {
+        if (driversById.findKey(driverId))
+            return driversById.retrieve();
+        return null;
+    }
+
+    public LinkedList<IRider> searchRidersByName(String riderName) {
+        if (ridersByName.findKey(riderName))
+            return ridersByName.retrieve().inOrder();
+        return new LinkedList<IRider>();
+    }
+
+    public LinkedList<IRider> searchRidersByHomeCity(String homeCity) {
+        if (ridersByHomeCity.findKey(homeCity))
+            return ridersByHomeCity.retrieve().inOrder();
+        return new LinkedList<IRider>();
+    }
+
+    public LinkedList<IDriver> searchDriversByVehicleType(VehicleType vehicleType) {
+        if (driversByVehicleType.findKey(vehicleType))
+            return driversByVehicleType.retrieve().inOrder();
+        return new LinkedList<IDriver>();
+    }
+
+    public boolean addRider(IRider rider) {
+        if (rider == null || ridersById.findKey(rider.getId()))
+            return false;
+
+        ridersById.insert(rider.getId(), rider);
+        addToIndex(ridersByName, rider.getName(), rider.getId(), rider);
+        addToIndex(ridersByHomeCity, rider.getHomeCity(), rider.getId(), rider);
+        return true;
+    }
+
+    public boolean addDriver(IDriver driver) {
+        if (driver == null || driversById.findKey(driver.getId()) || driversByPlate.findKey(driver.getVehiclePlate()))
+            return false;
+
+        driversById.insert(driver.getId(), driver);
+        driversByPlate.insert(driver.getVehiclePlate(), driver);
+        addToIndex(driversByVehicleType, driver.getVehicleType(), driver.getId(), driver);
+        return true;
+    }
+    
 }
