@@ -57,4 +57,21 @@ public class RideSharingSystem implements IRideSharingSystem {
             index.removeKey(key);
         return true;
     }
+
+
+    public LinkedLIst<IRider> getAllRiders()
+    {
+    return ridersById.inOrder();
+    }
+
+    public LinkedList<IDriver> getAllDrivers()
+    {
+    return driversById.inOrder();
+    }
+
+    public IRider searchRiderById(int riderId) {
+        if (ridersById.findKey(riderId))
+            return ridersById.retrieve();
+        return null;
+    }
 }
