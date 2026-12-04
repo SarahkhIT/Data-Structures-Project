@@ -163,18 +163,40 @@ public class Main {
                     }
                     break;
 
-
+// Lena cases 8-11
                 case 8:
-                    // Lena
+                    // List all rides alphabetically by pickup location
+                    printLinkedList(system.getAllRidesAlphabetically());
+                    break;
 
                 case 9:
-                    //Lena
-
+                    // Search for rides by pickup location
+                    System.out.print("Enter pickup location: ");
+                    String pLoc = scanner.nextLine().trim();
+                    printLinkedList(system.searchRidesByPickupLocation(pLoc));
+                    break;
+                    
                 case 10:
-                    //Lena
+                    // Search for rides by rider name
+                    System.out.print("Enter rider name: ");
+                    String searchRiderName = scanner.nextLine().trim();
+                    printLinkedList(system.searchRidesByRiderName(searchRiderName));
+                    break;
 
                 case 11:
-                    // Lena
+                   // List the participants of a shared ride by ride ID
+                    int sRideId;
+                    while (true) {
+                        System.out.print("Enter shared ride ID: ");
+                        try {
+                            sRideId = Integer.parseInt(scanner.nextLine().trim());
+                            break;
+                        } catch (NumberFormatException e) {
+                            System.out.println("ID must only contain numbers, try again.");
+                        }
+                    }
+                    printLinkedList(system.getSharedRideParticipants(sRideId));
+                    break;
 
                 case 12:
                     // Fatimah
