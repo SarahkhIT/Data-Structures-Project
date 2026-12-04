@@ -3,6 +3,7 @@ import java.util.Scanner;
 public class Main {
 
     // Display menu options
+    //Fatimah
     private static void printMenu() {
         System.out.println("\n====== Ride Sharing System Menu ======");
         System.out.println("1. List all riders.");
@@ -38,7 +39,7 @@ public class Main {
 
     public static void main(String[] args) {
         IRideSharingSystem system = new RideSharingSystem();
-
+// Fatimah
         // Load data from CSV files automatically
         if (!system.loadRidersFromCSV("riders_100.csv"))
             System.out.println("Failed to load riders from CSV.");
@@ -100,12 +101,10 @@ public class Main {
 
                 case 4:
                     // Fatimah
-                    break;
+                   
 
                 case 5:
-                    // Display all registered drivers
-                    printLinkedList(system.getAllDrivers());
-                    break;
+                    // Fatimah
 
                 case 6:
                     for (IndexName index : IndexName.values())
@@ -166,121 +165,21 @@ public class Main {
 
 
                 case 8:
-                    // List all rides sorted alphabetically by pickup location
-                    printLinkedList(system.getAllRidesAlphabetically());
-                    break;
+                    // Lena
 
                 case 9:
-                    // Search rides by pickup location
-                    System.out.print("Enter pickup location: ");
-                    String pLoc = scanner.nextLine().trim();
-                    printLinkedList(system.searchRidesByPickupLocation(pLoc));
-                    break;
+                    //Lena
 
                 case 10:
-                    // Search rides involving a specific rider name
-                    System.out.print("Enter rider name: ");
-                    String rNameSearch = scanner.nextLine().trim();
-                    printLinkedList(system.searchRidesByRiderName(rNameSearch));
-                    break;
+                    //Lena
 
                 case 11:
-                    // Display participants of shared rides at a location
-                    System.out.print("Enter pickup location: ");
-                    String sharedLoc = scanner.nextLine().trim();
-                    printLinkedList(system.getSharedRideParticipants(sharedLoc));
-                    break;
+                    // Lena
 
                 case 12:
-                    // Schedule a new ride (Private or Shared) with input validation for dates
-                    System.out.print("Is this ride PRIVATE or SHARED? (P/S): ");
-                    String rideType = scanner.nextLine().trim().toUpperCase();
-                    System.out.print("Enter pickup location: ");
-                    String pLocation = scanner.nextLine().trim();
-
-                    IDateTime pTime = null;
-                    IDateTime dTime = null;
-
-                    // Loop until pickup date/time format is correct
-                    while (pTime == null) {
-                        System.out.print("Enter pickup time (MM/DD/YYYY HH:MM): ");
-                        try {
-                            pTime = DateTime.parse(scanner.nextLine().trim());
-                        } catch (Exception e) {
-                            System.out.println("Invalid date format. Please use MM/DD/YYYY HH:MM");
-                        }
-                    }
-
-                    // Loop until dropoff date/time format is correct
-                    while (dTime == null) {
-                        System.out.print("Enter dropoff time (MM/DD/YYYY HH:MM): ");
-                        try {
-                            dTime = DateTime.parse(scanner.nextLine().trim());
-                        } catch (Exception e) {
-                            System.out.println("Invalid date format. Please use MM/DD/YYYY HH:MM");
-                        }
-                    }
-
-                    System.out.print("Enter dropoff location: ");
-                    String dLocation = scanner.nextLine().trim();
-                    int driverId;
-                    while (true) // ID is only numbers
-                    {
-                        System.out.print("Enter driver ID: ");
-                        try {
-                            driverId = Integer.parseInt(scanner.nextLine().trim());
-                            break; // Exit loop if input is valid
-                        } catch (NumberFormatException e) {
-                            System.out.println("ID must only contain numbers, try again.");
-                        }
-                    }
-
-                    if (rideType.startsWith("P")) {
-                        int riderId;
-                        while (true) // ID is only numbers
-                        {
-                            System.out.print("Enter rider ID: ");
-                            try {
-                                riderId = Integer.parseInt(scanner.nextLine().trim());
-                                break; // Exit loop if input is valid
-                            } catch (NumberFormatException e) {
-                                System.out.println("ID must only contain numbers, try again.");
-                            }
-                        }
-                        if (system.schedulePrivateRide(pLocation, pTime, dTime, dLocation, riderId, driverId)) {
-                            System.out.println("Private ride scheduled successfully.");
-                        } else {
-                            System.out.println("Failed to schedule private ride (conflict or invalid user).");
-                        }
-                    } else if (rideType.startsWith("S")) {
-                        int[] riderIds;
-                        while (true) {
-                            System.out.print("Enter rider IDs (comma-separated): ");
-                            String[] rIdsStr = scanner.nextLine().trim().split(",");
-                            try {
-                                riderIds = new int[rIdsStr.length];
-                                for (int i = 0; i < rIdsStr.length; i++) {
-                                    riderIds[i] = Integer.parseInt(rIdsStr[i].trim());
-                                }
-                                break; // Exit loop if input is valid
-                            } catch (NumberFormatException e) {
-                                System.out.println("IDs must only contain numbers, try again.");
-                            }
-
-                        }
-                        if (system.scheduleSharedRide(pLocation, pTime, dTime, dLocation, riderIds, driverId)) {
-                            System.out.println("Shared ride scheduled successfully.");
-                        } else {
-                            System.out.println("Failed to schedule shared ride (conflict or invalid user).");
-                        }
-                    } else {
-                        System.out.println("Invalid ride type.");
-                    }
-                    break;
-
+                    // Fatimah
                 case 0:
-                    System.out.println("Exiting Ride-Sharing System. Goodbye!");
-                    break;
+                    // Fatimah
 
                 default:
                     System.out.println("invalid choice, please try again");
