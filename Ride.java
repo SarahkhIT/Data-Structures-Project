@@ -8,7 +8,7 @@ public abstract class Ride implements IRide, Comparable<IRide> {
     private IDateTime dropoffTime;
     private IDriver driver;
 
-    // constructor to initialize ride details and generate unique id
+    // constructor to initialize ride attributes and generate unique id
     public Ride(String pickupLocation, String dropoffLocation, IDateTime pickupTime, IDateTime dropoffTime) {
         this.rideId = counter++;
         this.pickupLocation = pickupLocation;
@@ -62,10 +62,10 @@ public abstract class Ride implements IRide, Comparable<IRide> {
         this.driver = driver;
     }
 
-    // abstract method to check if a rider exists in the ride
+    // abstract method to check if a rider participates in this ride
     public abstract boolean hasRider(int riderId);
 
-    // compare rides based on pickup location and ride id
+    // compare rides alphabetically by pickup location, then by id
     public int compareTo(IRide other) {
         int result = this.pickupLocation.compareTo(other.getPickupLocation());
         if (result != 0) {
@@ -79,5 +79,10 @@ public abstract class Ride implements IRide, Comparable<IRide> {
         } else {
             return 0;
         }
+    }
+
+    public String toString() {
+        String driverName = (driver != null) ? driver.getName() : "No Driver";
+        return "Ride ID: " + rideId + ", Pickup: " + pickupLocation + ", Dropoff: " + dropoffLocation + ", Driver: " + driverName;
     }
 }
