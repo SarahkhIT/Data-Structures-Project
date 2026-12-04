@@ -70,22 +70,62 @@ public class Main {
                     break;
 
                 case 2:
-                    // Search riders matching a given city
+                    int searchId;
+                    while (true) // ID is only numbers
+                    {
+                        System.out.print("Enter rider ID: ");
+                        try {
+                            searchId = Integer.parseInt(scanner.nextLine().trim());
+                            break; // Exit loop if input is valid
+                        } catch (NumberFormatException e) {
+                            System.out.println("ID must only contain numbers, try again.");
+                        }
+                        }
+
+                        IRider rider = system.searchRiderById(searchId);
+                        if (rider != null) {
+                            System.out.println("Rider found: " + rider);
+                        } else {
+                            System.out.println("Rider not found.");
+                        }
+                        System.out.println("Key comparisons: " + system.nbKeyCompRiderById(searchId));
+                        break;
+            
+                case 3:
+                    // Search riders by home city
                     System.out.print("Enter home city: ");
                     String city = scanner.nextLine().trim();
                     printLinkedList(system.searchRidersByHomeCity(city));
                     break;
 
-                case 3:
-                    // Search riders by full name
-                    System.out.print("Enter rider full name: ");
-                    String name = scanner.nextLine().trim();
-                    printLinkedList(system.searchRidersByName(name));
+                case 4:
+                    // Fatimah
                     break;
 
-                case 4:
-                    // Read rider details and prompt until email is valid
+                case 5:
+                    // Display all registered drivers
+                    printLinkedList(system.getAllDrivers());
+                    break;
 
+                case 6:
+                    for (IndexName index : IndexName.values())
+                    {
+                        int size = system.indexSize(index);
+                        int height = system.indexHeight (index);
+
+                        int minHeight = 0;
+                        int capacity = 0;
+                        while (capacity < size)
+                        {
+                            minHeight++;
+                            capacity = capacity *2 +1;
+                        }
+                        System.out.println(index + "| Size: " + size + " | Height: " + height + " | Minimum Height: " + minHeight);
+                        }
+                        break;
+
+                case 7:
+               
                     int rId;
                     while (true) // ID is only numbers
                     {
@@ -111,11 +151,11 @@ public class Main {
                         System.out.print("Enter email: ");
                         String rEmail = scanner.nextLine().trim();
                         try {
-                            Rider rider = new Rider(rId, rName, rPhone, new LinkedList<IRide>(), rEmail, rCity);
-                            if (system.addRider(rider)) {
+                            Rider newRider = new Rider(rId, rName, rEmail, rPhone, rCity);
+                            if (system.addRider(newRider)) {
                                 System.out.println("Rider added successfully.");
                             } else {
-                                System.out.println("Failed to add rider (duplicate ID or email).");
+                                System.out.println("Failed to add rider (a rider with the same ID already exists).");
                             }
                             riderAdded = true;
                         } catch (IllegalArgumentException e) {
@@ -124,62 +164,6 @@ public class Main {
                     }
                     break;
 
-                case 5:
-                    // Display all registered drivers
-                    printLinkedList(system.getAllDrivers());
-                    break;
-
-                case 6:
-                    // Search drivers matching a specific vehicle type
-                    System.out.print("Enter vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
-                    String vTypeStr = scanner.nextLine().trim().toUpperCase();
-                    try {
-                        VehicleType vt = VehicleType.valueOf(vTypeStr);
-                        printLinkedList(system.searchDriversByVehicleType(vt));
-                    } catch (IllegalArgumentException e) {
-                        System.out.println("Invalid vehicle type.");
-                    }
-                    break;
-
-                case 7:
-                    // Read driver info and handle vehicle input validation
-
-                    int dId;
-                    while (true) {
-                        System.out.print("Enter driver ID: ");
-                        try {
-                            dId = Integer.parseInt(scanner.nextLine().trim());
-                            break;
-                        } catch (NumberFormatException e) {
-                            System.out.println("Invalid ID. Please enter a valid integer.");
-                        }
-                    }
-                    System.out.print("Enter full name: ");
-                    String dName = scanner.nextLine().trim();
-
-                    boolean driverAdded = false;
-                    while (!driverAdded) {
-                        System.out.print("Enter phone number (10 digits): ");
-                        String dPhone = scanner.nextLine().trim();
-                        System.out.print("Enter vehicle plate (e.g. ABC1234): ");
-                        String dPlate = scanner.nextLine().trim();
-                        System.out.print("Enter vehicle type (SEDAN, LUXURY_SEDAN, SUV, VAN): ");
-                        String dTypeStr = scanner.nextLine().trim().toUpperCase();
-
-                        try {
-                            VehicleType vt = VehicleType.valueOf(dTypeStr);
-                            Driver driver = new Driver(dId, dName, dPhone, new LinkedList<IRide>(), dPlate, vt);
-                            if (system.addDriver(driver)) {
-                                System.out.println("Driver added successfully.");
-                            } else {
-                                System.out.println("Failed to add driver (duplicate ID, plate, or error).");
-                            }
-                            driverAdded = true;
-                        } catch (IllegalArgumentException e) {
-                            System.out.println("Error: " + e.getMessage() + ". Please try again.");
-                        }
-                    }
-                    break;
 
                 case 8:
                     // List all rides sorted alphabetically by pickup location
