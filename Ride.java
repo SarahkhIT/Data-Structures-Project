@@ -1,6 +1,5 @@
-//lena
-public abstract class Ride implements IRide {
-    // Counter to automatically generate a unique ID for each ride
+public abstract class Ride implements IRide, Comparable<IRide> {
+    
     private static int counter = 1;
     private int rideId;
     private String pickupLocation;
@@ -9,17 +8,16 @@ public abstract class Ride implements IRide {
     private IDateTime dropoffTime;
     private IDriver driver;
 
-    // Constructor to initialize a ride with its basic details
+    // constructor to initialize ride details and generate unique id
     public Ride(String pickupLocation, String dropoffLocation, IDateTime pickupTime, IDateTime dropoffTime) {
         this.rideId = counter++;
         this.pickupLocation = pickupLocation;
         this.dropoffLocation = dropoffLocation;
         this.pickupTime = pickupTime;
         this.dropoffTime = dropoffTime;
-        this.driver = null; // Driver will be assigned later when scheduling the ride
+        this.driver = null;
     }
 
-    // Getters and Setters
     public int getRideId() {
         return rideId;
     }
@@ -62,5 +60,24 @@ public abstract class Ride implements IRide {
 
     public void setDriver(IDriver driver) {
         this.driver = driver;
+    }
+
+    // abstract method to check if a rider exists in the ride
+    public abstract boolean hasRider(int riderId);
+
+    // compare rides based on pickup location and ride id
+    public int compareTo(IRide other) {
+        int result = this.pickupLocation.compareTo(other.getPickupLocation());
+        if (result != 0) {
+            return result;
+        }
+        
+        if (this.rideId < other.getRideId()) {
+            return -1;
+        } else if (this.rideId > other.getRideId()) {
+            return 1;
+        } else {
+            return 0;
+        }
     }
 }
