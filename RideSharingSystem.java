@@ -1,3 +1,8 @@
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Scanner;
+
+
 public class RideSharingSystem implements IRideSharingSystem {
 
     private IBST<Integer, IRider> ridersById;                       
@@ -243,5 +248,150 @@ public class RideSharingSystem implements IRideSharingSystem {
         return rides.inOrder();
 
     }
+public int nbKeyCompRiderById(int riderId) {
+        return ridersById.nbKeyComp(riderId);
+    }
+public int loadRidersFromCSV(String filePath) {
+    try
+    {
+        File file = new File (filePath);
+        Scanner scanner = new Scanner(file);
+        int count = 0;
 
-}
+        while (scanner.hasNextLine())
+        {
+         String line = scanner.nextLine().trim();
+         if (line.length() ==0)
+                continue; // skip empty lines
+
+         String [] data = line.split(",");
+         if (data.length >=5)
+            {
+                try
+                {
+                    int id = Integer.parseInt(data[0].trim());
+                    String name = data[1].trim();
+                    String email = data[2].trim();
+                    String phoneNo = data[3].trim();
+                    String homeCity = data[4].trim();
+
+                    if (addRider(new Rider(id, name, email, phoneNo, homeCity)))
+                        {
+                            count++;
+                        }
+                    }
+                    catch (IllegalArgumentException e)
+                    {
+                        // Skip invalid rider data
+                        continue;
+                    }
+                }
+            }
+            scanner.close();
+            return count;
+        }
+        catch (FileNotFoundException e)
+        {
+            return -1; // file cannot be opened
+        }
+    }
+
+    public int loadDriversFromCSV(String filePath) {
+        try
+        {
+            File file = new File (filePath);
+            Scanner scanner = new Scanner(file);
+            int count = 0;
+
+            while (scanner.hasNextLine())
+            {
+                String line = scanner.nextLine().trim();
+                if (line.length() ==0)
+                    continue; // skip empty lines
+
+                String [] data = line.split(",");
+                if (data.length >=5)
+                {
+                    try
+                    {
+                        int id = Integer.parseInt(data[0].trim());
+                        String name = data[1].trim();
+                        String phoneNo = data[2].trim();
+                        String vehiclePlate = data[3].trim();
+                        VehicleType vehicleType = VehicleType.valueOf(data[4].trim());
+
+                        if (addDriver(new Driver(id, name, phoneNo, vehiclePlate, vehicleType)))
+                        {
+                            count++;
+                        }
+                    }
+                    catch (IllegalArgumentException e)
+                    {
+                        // Skip invalid driver data
+                        continue;
+                    }
+                }
+            }
+            scanner.close();
+            return count;
+        }
+        catch (FileNotFoundException e)
+        {
+            return -1; // file cannot be opened
+        }
+    }
+
+    public int loadRidesFromCSV(String filename) {
+        try {
+            File file = new File(filename);
+            Scanner scanner = new Scanner(file);
+            int count = 0;
+
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine().trim();
+                if (line.length() == 0)
+                    continue;
+
+                String[] data = line.split(",");
+                if (data.length >= 6) {
+                    try {
+                        String type = data[0].trim();
+                        String pLoc = data[1].trim();
+                        IDateTime pTime = DateTime.parse(data[2].trim());
+                        IDateTime dTime = DateTime.parse(data[3].trim());
+                        String dLoc = data[4].trim();
+                        int driverId = Integer.parseInt(data[5].trim());
+                        ITimeSlot timeSlot = new TimeSlot(pTime, dTime);
+                        int rideId = -1;
+
+                        if (type.equalsIgnoreCase("PRIVATE") && data.length >= 7) {
+                            int riderId = Integer.parseInt(data[6].trim());
+                            rideId = schedulePrivateRide(pLoc, dLoc, timeSlot, riderId, driverId);
+                        } else if (type.equalsIgnoreCase("SHARED") && data.length >= 7) {
+                            String[] rIdsStr = data[6].trim().split(";");
+                            int[] rIds = new int[rIdsStr.length];
+                            for (int i = 0; i < rIdsStr.length; i++) {
+                                rIds[i] = Integer.parseInt(rIdsStr[i].trim());
+                            }
+                            rideId =scheduleSharedRide(pLoc, dLoc, timeSlot, rIds, driverId);
+                        }
+                        if (rideId != -1) {
+                            count++;
+                        }
+                    } catch (Exception e) {
+                        // Handle invalid data format, skip this ride and continue
+                    }
+                }
+            }
+            scanner.close();
+            return count;
+        } catch (FileNotFoundException e) {
+
+            return -1;
+        }
+    }
+
+    }
+
+    
+     
