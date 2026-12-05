@@ -19,7 +19,7 @@ public class Rider extends Person implements IRider {
 
     // Sets the email address of the rider with a check for validity (must contain
     // '@' character)
-    public void setEmail(String email) {
+    private void setEmail(String email) {
         if (email == null || email.isEmpty()) {
             throw new IllegalArgumentException("Email must not be null or empty.");
         }
