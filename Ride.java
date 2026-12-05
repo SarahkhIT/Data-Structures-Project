@@ -1,7 +1,7 @@
 public abstract class Ride implements IRide, Comparable<IRide> {
     
 
-    
+
     private final int rideId;
     private final String pickupLocation;
     private final String dropoffLocation;

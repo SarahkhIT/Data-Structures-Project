@@ -1,4 +1,5 @@
 public class SharedRide extends Ride implements ISharedRide {
+
     
     private final IBST<Integer,IRider> participants;
 
