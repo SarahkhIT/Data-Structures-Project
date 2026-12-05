@@ -1,10 +1,11 @@
 public class SharedRide extends Ride implements ISharedRide {
     
+    // linked list to store multiple riders in a shared ride
     private LinkedList<IRider> participants;
 
-    //  initialize shared ride details and participants list
-    public SharedRide(String pickupLocation, String dropoffLocation, IDateTime pickupTime, IDateTime dropoffTime) {
-        super(pickupLocation, dropoffLocation, pickupTime, dropoffTime);
+    // calling parent constructor and initializing empty participants list
+    public SharedRide(String pickupLocation, String dropoffLocation, ITimeSlot timeSlot) {
+        super(pickupLocation, dropoffLocation, timeSlot);
         this.participants = new LinkedList<>();
     }
 
@@ -12,7 +13,7 @@ public class SharedRide extends Ride implements ISharedRide {
         return participants;
     }
 
-    // add a new rider to the shared ride participants list
+    // add a rider to the shared ride if they are not already in the list
     public boolean addParticipant(IRider rider) {
         if (rider == null) {
             return false;
@@ -27,11 +28,12 @@ public class SharedRide extends Ride implements ISharedRide {
             return true;
         }
 
+        // traverse the list to avoid duplicate riders
         participants.findFirst();
         while (true) {
             IRider current = participants.retrieve();
             if (current != null && current.getId() == rider.getId()) {
-                return false; // already exists
+                return false; 
             }
             if (participants.last()) {
                 break;
@@ -43,7 +45,7 @@ public class SharedRide extends Ride implements ISharedRide {
         return true;
     }
 
-    // remove a rider from the shared ride by ID 
+    // search for a rider by ID and remove them from the linked list
     public boolean removeParticipantById(int riderId) {
         if (participants == null || participants.empty()) {
             return false;
@@ -64,12 +66,12 @@ public class SharedRide extends Ride implements ISharedRide {
         return false;
     }
 
-    // check if the shared ride has no participants left
+    // return true if no participants are left in the shared ride
     public boolean isEmpty() {
         return participants == null || participants.empty();
     }
 
-    // check if a specific rider participates in this shared ride
+    // traverse the list to check if a specific rider is part of this ride
     public boolean hasRider(int riderId) {
         if (participants == null || participants.empty()) {
             return false;
@@ -90,6 +92,7 @@ public class SharedRide extends Ride implements ISharedRide {
     }
 
     public String toString() {
+        // count total participants in the linked list for display
         int count = 0;
         if (participants != null && !participants.empty()) {
             participants.findFirst();
