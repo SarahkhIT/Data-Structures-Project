@@ -1,10 +1,10 @@
 public class PrivateRide extends Ride implements IPrivateRide {
     
     // private ride has only one rider
-    private IRider rider;
+    private final IRider rider;
 
-    public PrivateRide(String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IRider rider) {
-        super(pickupLocation, dropoffLocation, timeSlot);
+    public PrivateRide(int rideId, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IRider rider, IDriver driver) {
+        super(rideId, pickupLocation, dropoffLocation, timeSlot, driver);
         this.rider = rider;
     }
 
@@ -12,9 +12,6 @@ public class PrivateRide extends Ride implements IPrivateRide {
         return rider;
     }
 
-    public void setRider(IRider rider) {
-        this.rider = rider;
-    }
 
     // check if the given rider ID matches the rider in this private ride
     public boolean hasRider(int riderId) {
