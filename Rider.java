@@ -19,7 +19,7 @@ public class Rider extends Person implements IRider {
 
     // Sets the email address of the rider with a check for validity (must contain
     // '@' character)
-    private void setEmail(String email) {
+    public void setEmail(String email) {
         if (email == null || email.isEmpty()) {
             throw new IllegalArgumentException("Email must not be null or empty.");
         }
@@ -43,7 +43,6 @@ public class Rider extends Person implements IRider {
     // Compares this rider with another rider based on rider ID, returning a
     // negative integer, zero, or a positive integer as this rider's ID is less
     // than, equal to, or greater than the other rider's ID, respectively
-    @Override
     public int compareTo(IRider other) {
         int otherId = other.getId();
         if (this.getId() > otherId)

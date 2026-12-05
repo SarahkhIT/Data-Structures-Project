@@ -63,6 +63,237 @@ public class RideSharingSystem implements IRideSharingSystem {
         return true;
     }
 
+     //Removes the rider, their private rides are deleted, 
+     // they are removed from their shared rides, and shared rides left with no riders are deleted.
+    public boolean removeRider(int riderId) {
+        if (!ridersById.findKey(riderId))
+            return false;
+        IRider rider = ridersById.retrieve();
+ 
+        // Work on a snapshot of the schedule
+        LinkedList<IRide> rides = rider.getSchedule().inOrder();
+        if (!rides.empty()) {
+            rides.findFirst();
+            while (true) {
+                IRide ride = rides.retrieve();
+                if (ride instanceof ISharedRide) {
+                    ISharedRide shared = (ISharedRide) ride;
+                    shared.removeParticipantById(riderId);
+                    if (shared.isEmpty()) //this rider is the last rider left (deletd) so the ride disappears
+                        deleteRide(shared);
+                } else {
+                    deleteRide(ride); //private ride
+                }
+                if (rides.last())
+                    break;
+                rides.findNext();
+            }
+        }
+ 
+        // Finally remove the rider from all of the rider indexes
+        ridersById.removeKey(riderId);
+        removeFromIndex(ridersByName, rider.getName(), riderId);
+        removeFromIndex(ridersByHomeCity, rider.getHomeCity(), riderId);
+        return true;
+    }
+ 
+    //Removes the driver and deletes all their rides from every index and schedule
+    public boolean removeDriver(int driverId) {
+        if (!driversById.findKey(driverId))
+            return false;
+        IDriver driver = driversById.retrieve();
+ 
+        //Snapshot of the schedule, since it changes as rides are deleted
+        LinkedList<IRide> rides = driver.getSchedule().inOrder();
+        if (!rides.empty()) {
+            rides.findFirst();
+            while (true) {
+                deleteRide(rides.retrieve());
+                if (rides.last())
+                    break;
+                rides.findNext();
+            }
+        }
+ 
+        //Finally remove the driver from all of the driver indexes
+        driversById.removeKey(driverId);
+        driversByPlate.removeKey(driver.getVehiclePlate());
+        removeFromIndex(driversByVehicleType, driver.getVehicleType(), driverId);
+        return true;
+    }
+ 
+    // The rider and driver must exist and the time slot must not conflict with
+    // either schedule (checked with getSchedule().findKey). Returns the new
+    // ride ID, or -1 if any check fails (in which case nothing changes).
+    @Override
+    public int schedulePrivateRide(String pickupLocation, String dropoffLocation,
+                                   ITimeSlot timeSlot, int riderId, int driverId) {
+        if (pickupLocation == null || dropoffLocation == null || timeSlot == null)
+            return -1;
+        if (!ridersById.findKey(riderId))
+            return -1;
+        IRider rider = ridersById.retrieve();
+        if (!driversById.findKey(driverId))
+            return -1;
+        IDriver driver = driversById.retrieve();
+ 
+        // One search per schedule: a match means an overlapping ride
+        if (rider.getSchedule().findKey(timeSlot) || driver.getSchedule().findKey(timeSlot))
+            return -1;
+ 
+        // All checks passed: the ID is taken only now, so a failure never uses one up
+        IRide ride = new PrivateRide(nextRideId, pickupLocation, dropoffLocation,
+                                     timeSlot, rider, driver);
+        nextRideId++;
+ 
+        storeRide(ride);
+        rider.getSchedule().insert(timeSlot, ride);
+        return ride.getRideId();
+    }
+ 
+    // Same rules for every rider; riderIds must hold at least two IDs and no
+    // duplicates. If any check fails nothing changes and -1 is returned.
+    public int scheduleSharedRide(String pickupLocation, String dropoffLocation,
+                                  ITimeSlot timeSlot, int[] riderIds, int driverId) {
+        if (pickupLocation == null || dropoffLocation == null || timeSlot == null
+                || riderIds == null || riderIds.length < 2)
+            return -1;
+        if (!driversById.findKey(driverId))
+            return -1;
+        IDriver driver = driversById.retrieve();
+        if (driver.getSchedule().findKey(timeSlot))
+            return -1;
+ 
+        // Check every rider before changing anything. A temporary BST detects
+        // duplicate IDs: insert returns false if the ID is already in it.
+        IBST<Integer, Boolean> seen = new BST<Integer, Boolean>();
+        IRider[] riders = new IRider[riderIds.length];
+        for (int i = 0; i < riderIds.length; i++) {
+            if (!seen.insert(riderIds[i], true))
+                return -1; // duplicate rider ID
+            if (!ridersById.findKey(riderIds[i]))
+                return -1; // unknown rider
+            riders[i] = ridersById.retrieve();
+            if (riders[i].getSchedule().findKey(timeSlot))
+                return -1; // rider has an overlapping ride
+        }
+ 
+        // All checks passed
+        ISharedRide ride = new SharedRide(nextRideId, pickupLocation, dropoffLocation,
+                                          timeSlot, driver);
+        nextRideId++;
+ 
+        for (int i = 0; i < riders.length; i++) {
+            ride.addParticipant(riders[i]);
+            riders[i].getSchedule().insert(timeSlot, ride);
+        }
+        storeRide(ride);
+        return ride.getRideId();
+    }
+ 
+    // Rides with from <= pickup date/time <= to, sorted by pickup date/time,
+    // then ride ID. The pickup-time index is range searched (O(h + k) for the
+    // k distinct pickup times in range), then each inner BST, already sorted
+    // by ride ID, is appended in order.
+    @Override
+    public LinkedList<IRide> searchRidesByPickupTimeRange(IDateTime from, IDateTime to) {
+        LinkedList<IRide> result = new LinkedList<IRide>();
+        if (from == null || to == null)
+            return result;
+ 
+        LinkedList<IBST<Integer, IRide>> groups = ridesByPickupTime.rangeSearch(from, to);
+        if (groups.empty())
+            return result;
+ 
+        groups.findFirst();
+        while (true) {
+            appendAll(result, groups.retrieve().inOrder());
+            if (groups.last())
+                break;
+            groups.findNext();
+        }
+        return result;
+    }
+ 
+    // Drivers of the vehicle type with no ride overlapping the time slot,
+    // sorted by ID. The inner BST of that vehicle type is traversed in order
+    // (so no sorting is needed) and each driver is tested with one search of
+    // their schedule.
+    @Override
+    public LinkedList<IDriver> findAvailableDrivers(ITimeSlot timeSlot, VehicleType vehicleType) {
+        LinkedList<IDriver> result = new LinkedList<IDriver>();
+        if (timeSlot == null || vehicleType == null || !driversByVehicleType.findKey(vehicleType))
+            return result;
+ 
+        LinkedList<IDriver> drivers = driversByVehicleType.retrieve().inOrder();
+        if (drivers.empty())
+            return result;
+ 
+        drivers.findFirst();
+        while (true) {
+            IDriver driver = drivers.retrieve();
+            if (!driver.getSchedule().findKey(timeSlot)) // no overlapping ride
+                result.insert(driver);
+            if (drivers.last())
+                break;
+            drivers.findNext();
+        }
+        return result;
+    }
+ 
+    // ----------------------------------------------------------------- helpers
+ 
+    // Adds a new ride to the ride indexes and to its driver's schedule.
+    // The riders' schedules are updated by the caller.
+    private void storeRide(IRide ride) {
+        int id = ride.getRideId();
+        ridesById.insert(id, ride);
+        addToIndex(ridesByPickupLocation, ride.getPickupLocation(), id, ride);
+        addToIndex(ridesByPickupTime, ride.getTimeSlot().getStart(), id, ride);
+        ride.getDriver().getSchedule().insert(ride.getTimeSlot(), ride);
+    }
+ 
+    // Deletes a ride from every index and from the schedules of its driver and
+    // riders. (cancelRide can use this too, after finding the ride by ID.)
+    private void deleteRide(IRide ride) {
+        int id = ride.getRideId();
+        ITimeSlot slot = ride.getTimeSlot();
+ 
+        ridesById.removeKey(id);
+        removeFromIndex(ridesByPickupLocation, ride.getPickupLocation(), id);
+        removeFromIndex(ridesByPickupTime, slot.getStart(), id);
+        ride.getDriver().getSchedule().removeKey(slot);
+ 
+        if (ride instanceof ISharedRide) {
+            LinkedList<IRider> participants = ((ISharedRide) ride).getParticipants();
+            if (!participants.empty()) {
+                participants.findFirst();
+                while (true) {
+                    participants.retrieve().getSchedule().removeKey(slot);
+                    if (participants.last())
+                        break;
+                    participants.findNext();
+                }
+            }
+        } else {
+            ((IPrivateRide) ride).getRider().getSchedule().removeKey(slot);
+        }
+    }
+ 
+    // Appends every element of source, in order, to the end of destination.
+    private <E> void appendAll(LinkedList<E> destination, LinkedList<E> source) {
+        if (source.empty())
+            return;
+        source.findFirst();
+        while (true) {
+            destination.insert(source.retrieve()); //current is the last node
+            if (source.last())
+                break;
+            source.findNext();
+        }
+    }
+
+
 
     public LinkedList<IRider> getAllRiders()
     {
