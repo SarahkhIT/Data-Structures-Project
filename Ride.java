@@ -9,12 +9,11 @@ public abstract class Ride implements IRide, Comparable<IRide> {
     private IDriver driver;
 
     // constructor to initialize ride attributes and generate unique id
-    public Ride(String pickupLocation, String dropoffLocation, IDateTime pickupTime, IDateTime dropoffTime) {
+    public Ride(String pickupLocation, String dropoffLocation, ITimeSlot timeSlot) {
         this.rideId = counter++;
         this.pickupLocation = pickupLocation;
         this.dropoffLocation = dropoffLocation;
-        this.pickupTime = pickupTime;
-        this.dropoffTime = dropoffTime;
+        this.timeSlot = timeSlot;
         this.driver = null;
     }
 
