@@ -19,6 +19,7 @@ public class RideSharingSystem implements IRideSharingSystem {
     // ID given to the next successfully scheduled ride
     private int nextRideId;
 
+    // Constructor initializes all the indexes and sets the next ride ID to 1
     public RideSharingSystem() {
         ridersById = new BST<Integer, IRider>();
         ridersByName = new BST<String, IBST<Integer, IRider>>();
@@ -35,6 +36,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         nextRideId = 1;
     }
 
+    // Adds an object to the outer index, creating a new inner BST if necessary
     private <K extends Comparable<K>, T> boolean addToIndex(
             IBST<K, IBST<Integer, T>> index, K key, int id, T obj) {
 
@@ -47,6 +49,8 @@ public class RideSharingSystem implements IRideSharingSystem {
         return true;
     }
 
+    // Removes an object from the inner BST of the outer index, and removes the
+    // outer key if the inner BST becomes empty
     private <K extends Comparable<K>, T> boolean removeFromIndex(
             IBST<K, IBST<Integer, T>> index, K key, int id) {
 
@@ -97,6 +101,8 @@ public class RideSharingSystem implements IRideSharingSystem {
         return true;
     }
 
+    // Removes the ride from every index and from the schedules of its driver and
+    // riders
     public boolean cancelRide(int rideId) {
         if (!ridesById.findKey(rideId))
             return false;
@@ -297,44 +303,54 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
 
+    // Returns all riders, sorted by ID
     public LinkedList<IRider> getAllRiders() {
         return ridersById.inOrder();
     }
 
+    // Returns all drivers, sorted by ID
     public LinkedList<IDriver> getAllDrivers() {
         return driversById.inOrder();
     }
 
+    // Searches for a rider by ID, returning null if not found
     public IRider searchRiderById(int riderId) {
         if (ridersById.findKey(riderId))
             return ridersById.retrieve();
         return null;
     }
 
+    // Searches for a driver by ID, returning null if not found
     public IDriver searchDriverById(int driverId) {
         if (driversById.findKey(driverId))
             return driversById.retrieve();
         return null;
     }
 
+    // Searches for riders by name and returns an empty list if none are found
     public LinkedList<IRider> searchRidersByName(String riderName) {
         if (ridersByName.findKey(riderName))
             return ridersByName.retrieve().inOrder();
         return new LinkedList<IRider>();
     }
 
+    // Searches for a rider by home city, returning an empty list if not found
     public LinkedList<IRider> searchRidersByHomeCity(String homeCity) {
         if (ridersByHomeCity.findKey(homeCity))
             return ridersByHomeCity.retrieve().inOrder();
         return new LinkedList<IRider>();
     }
 
+    // Searches for drivers by vehicle type, returning an empty list if none are
+    // found
     public LinkedList<IDriver> searchDriversByVehicleType(VehicleType vehicleType) {
         if (driversByVehicleType.findKey(vehicleType))
             return driversByVehicleType.retrieve().inOrder();
         return new LinkedList<IDriver>();
     }
 
+    // Adds a new rider and returns false if the ID already exists or if the rider
+    // is null
     public boolean addRider(IRider rider) {
         if (rider == null || ridersById.findKey(rider.getId()))
             return false;
@@ -345,6 +361,8 @@ public class RideSharingSystem implements IRideSharingSystem {
         return true;
     }
 
+    // Adds driver to the system, returning false if the ID or vehicle plate already
+    // exists or if the object is null
     public boolean addDriver(IDriver driver) {
         if (driver == null || driversById.findKey(driver.getId()) || driversByPlate.findKey(driver.getVehiclePlate()))
             return false;
@@ -355,12 +373,14 @@ public class RideSharingSystem implements IRideSharingSystem {
         return true;
     }
 
+    // Searches for rides by pickup location, returning an empty list if not found
     public LinkedList<IRide> searchRidesByPickupLocation(String pickupLocation) {
         if (ridesByPickupLocation.findKey(pickupLocation))
             return ridesByPickupLocation.retrieve().inOrder();
         return new LinkedList<IRide>();
     }
 
+    // Returns the number of keys in the chosen index
     public int indexSize(IndexName index) {
         switch (index) {
             case RIDERS_BY_ID:
@@ -386,6 +406,8 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
 
+    // Returns the height of the chosen index (the number of nodes on its longest
+    // path)
     public int indexHeight(IndexName index) {
         switch (index) {
             case RIDERS_BY_ID:
@@ -411,6 +433,9 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
 
+    // Returns all rides sorted first by pickup location, then by ride ID. The outer
+    // BST is traversed in order and each inner BST, already sorted by ride ID, is
+    // appended in order.
     public LinkedList<IRide> getAllRidesAlphabetically() {
         LinkedList<IRide> allRides = new LinkedList<>();
         LinkedList<IBST<Integer, IRide>> locations = this.ridesByPickupLocation.inOrder();
@@ -436,6 +461,8 @@ public class RideSharingSystem implements IRideSharingSystem {
         return allRides;
     }
 
+    // Returns all participants of a shared ride by ride ID, or an empty list if the
+    // ride is not found or is not a shared ride
     public LinkedList<IRider> getSharedRideParticipants(int rideId) {
         if (!ridesById.findKey(rideId)) {
             return new LinkedList<IRider>();
@@ -448,6 +475,10 @@ public class RideSharingSystem implements IRideSharingSystem {
         return new LinkedList<IRider>();
     }
 
+    // Searches for rides by rider name, returning an empty list if no rides are
+    // found. The method first searches for riders by name, then retrieves their
+    // schedules and collects all rides into a single list.
+    // Duplicates are removed and the rides are sorted by ride ID.
     public LinkedList<IRide> searchRidesByRiderName(String riderName) {
         IBST<Integer, IRide> rides = new BST<Integer, IRide>();
         LinkedList<IRider> riders = searchRidersByName(riderName);
@@ -479,10 +510,15 @@ public class RideSharingSystem implements IRideSharingSystem {
 
     }
 
+    // Returns the number of key comparisons made when searching the rider ID index
+    // for this ID
     public int nbKeyCompRiderById(int riderId) {
         return ridersById.nbKeyComp(riderId);
     }
 
+    // Loads riders from a CSV file, returning the number of riders successfully
+    // loaded, or -1 if the file cannot be opened. Each line of the file should
+    // contain rider data in the format: ID, Name, Email, Phone Number, Home City.
     public int loadRidersFromCSV(String filePath) {
         try {
             File file = new File(filePath);
@@ -519,6 +555,10 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
 
+    // Loads drivers from a CSV file, returning the number of drivers successfully
+    // loaded, or -1 if the file cannot be opened. Each line of the file should
+    // contain driver data in the format: ID, Name, Phone Number, Vehicle Plate,
+    // Vehicle Type.
     public int loadDriversFromCSV(String filePath) {
         try {
             File file = new File(filePath);
@@ -555,6 +595,12 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
 
+    // Loads rides from a CSV file, returning the number of rides successfully
+    // loaded, or -1 if the file cannot be opened. Each line of the file should
+    // contain ride data in the format: Type (PRIVATE or SHARED), Pickup Location,
+    // Pickup Date/Time, Drop-off Date/Time, Drop-off Location, Driver ID, and for
+    // PRIVATE rides: Rider ID; for SHARED rides: a semicolon-separated list of
+    // Rider IDs.
     public int loadRidesFromCSV(String filename) {
         try {
             File file = new File(filename);

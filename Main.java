@@ -3,7 +3,6 @@ import java.util.Scanner;
 public class Main {
 
     // Display menu options
-    
     private static void printMenu() {
         System.out.println("\n====== Ride Sharing System Menu ======");
         System.out.println("1. List all riders.");
@@ -21,6 +20,7 @@ public class Main {
         System.out.println("0. Exit the program.");
     }
 
+    // Print the contents of a linked list
     private static <T> void printLinkedList(LinkedList<T> list) {
         if (list == null || list.empty()) {
             System.out.println("No results found.");
@@ -41,7 +41,7 @@ public class Main {
         IRideSharingSystem system = new RideSharingSystem();
 
         // Load data from CSV files automatically
-       int ridersLoaded = system.loadRidersFromCSV("riders_100.csv");
+        int ridersLoaded = system.loadRidersFromCSV("riders_100.csv");
         int driversLoaded = system.loadDriversFromCSV("drivers_30.csv");
         int ridesLoaded = system.loadRidesFromCSV("rides_40.csv");
 
@@ -76,24 +76,25 @@ public class Main {
                 scanner.nextLine();
                 continue;
             }
+            try {
 
-            switch (choice) {
-                case 1:
-                    // Display all registered riders
-                    printLinkedList(system.getAllRiders());
-                    break;
-
-                case 2:
-                    int searchId;
-                    while (true) // ID is only numbers
-                    {
-                        System.out.print("Enter rider ID: ");
-                        try {
-                            searchId = Integer.parseInt(scanner.nextLine().trim());
-                            break; // Exit loop if input is valid
-                        } catch (NumberFormatException e) {
-                            System.out.println("ID must only contain numbers, try again.");
-                        }
+                switch (choice) {
+                    case 1:
+                        // Display all registered riders
+                        printLinkedList(system.getAllRiders());
+                        break;
+                    // Search for a rider by ID
+                    case 2:
+                        int searchId;
+                        while (true) // ID is only numbers
+                        {
+                            System.out.print("Enter rider ID: ");
+                            try {
+                                searchId = Integer.parseInt(scanner.nextLine().trim());
+                                break; // Exit loop if input is valid
+                            } catch (NumberFormatException e) {
+                                System.out.println("ID must only contain numbers, try again.");
+                            }
                         }
 
                         IRider rider = system.searchRiderById(searchId);
@@ -104,228 +105,238 @@ public class Main {
                         }
                         System.out.println("Key comparisons: " + system.nbKeyCompRiderById(searchId));
                         break;
-            
-                case 3:
-                    // Search riders by home city
-                    System.out.print("Enter home city: ");
-                    String city = scanner.nextLine().trim();
-                    printLinkedList(system.searchRidersByHomeCity(city));
-                    break;
 
-                case 4:
-                    printLinkedList(system.getAllRidesAlphabetically());
-                    break;
-                   
-
-                case 5:
-                    System.out.print("Enter 'rider' or 'driver': ");
-                    String type = scanner.nextLine().trim().toLowerCase();
-                    if (!type.equals("rider") && !type.equals("driver")) {
-                        System.out.println("Invalid type. Please enter 'rider' or 'driver'.");
-                        break;
-                    }
-
-                    int id;
-                    while (true) // ID is only numbers
-                    {
-                        System.out.print("Enter ID: ");
-                        try {
-                            id = Integer.parseInt(scanner.nextLine().trim());
-                            break; // Exit loop if input is valid
-                        } catch (NumberFormatException e) {
-                            System.out.println("ID must only contain numbers, try again.");
-                        }
-                    }
-
-                    IPerson person;
-                    if (type.equals("rider")) {
-                        person = system.searchRiderById(id);
-                    } else {
-                        person = system.searchDriverById(id);
-                    }
-                    if (person == null)
-                        System.out.println("No " + type + " found with ID: " + id);
-                    else {
-                        printLinkedList(person.getSchedule().inOrder());
-                    }
-                    break;
-
-                case 6:
-                    for (IndexName index : IndexName.values())
-                    {
-                        int size = system.indexSize(index);
-                        int height = system.indexHeight (index);
-
-                        int minHeight = 0;
-                        int capacity = 0;
-                        while (capacity < size)
-                        {
-                            minHeight++;
-                            capacity = capacity *2 +1;
-                        }
-                        System.out.println(index + "| Size: " + size + " | Height: " + height + " | Minimum Height: " + minHeight);
-                        }
+                    case 3:
+                        // Search riders by home city
+                        System.out.print("Enter home city: ");
+                        String city = scanner.nextLine().trim();
+                        printLinkedList(system.searchRidersByHomeCity(city));
                         break;
 
-                case 7:
-               
-                    int rId;
-                    while (true) // ID is only numbers
-                    {
-                        System.out.print("Enter rider ID: ");
-                        try {
-                            rId = Integer.parseInt(scanner.nextLine().trim());
-                            break; // Exit loop if input is valid
-                        } catch (NumberFormatException e) {
-                            System.out.println("ID must only contain numbers, try again.");
-                        }
-                    }
+                    case 4:
+                        // List all rides alphabetically by pickup location
+                        printLinkedList(system.getAllRidesAlphabetically());
+                        break;
 
-                    System.out.print("Enter full name: ");
-                    String rName = scanner.nextLine().trim();
-
-                    System.out.print("Enter home city: ");
-                    String rCity = scanner.nextLine().trim();
-
-                    boolean riderAdded = false;
-                    while (!riderAdded) {
-                        System.out.print("Enter phone number (10 digits): ");
-                        String rPhone = scanner.nextLine().trim();
-                        System.out.print("Enter email: ");
-                        String rEmail = scanner.nextLine().trim();
-                        try {
-                            Rider newRider = new Rider(rId, rName, rEmail, rPhone, rCity);
-                            if (system.addRider(newRider)) {
-                                System.out.println("Rider added successfully.");
-                            } else {
-                                System.out.println("Failed to add rider (a rider with the same ID already exists).");
-                            }
-                            riderAdded = true;
-                        } catch (IllegalArgumentException e) {
-                            System.out.println("Error: " + e.getMessage() + ". Please try again.");
-                        }
-                    }
-                    break;
-
-// Lena cases 8-11
-               case 8:
-                    // get start and end date/time to search for rides in this range
-                    System.out.print("Enter start date and time (MM/DD/YYYY HH:MM): ");
-                    IDateTime startRange = DateTime.parse(scanner.nextLine().trim());
-
-                    System.out.print("Enter end date and time (MM/DD/YYYY HH:MM): ");
-                    IDateTime endRange = DateTime.parse(scanner.nextLine().trim());
-
-                    printLinkedList(system.searchRidesByPickupTimeRange(startRange, endRange));
-                    break;
-
-                case 9:
-                    // read time slot and vehicle type to find available drivers
-                    System.out.print("Enter start date and time (MM/DD/YYYY HH:MM): ");
-                    IDateTime slotStart = DateTime.parse(scanner.nextLine().trim());
-
-                    System.out.print("Enter end date and time (MM/DD/YYYY HH:MM): ");
-                    IDateTime slotEnd = DateTime.parse(scanner.nextLine().trim());
-
-                    ITimeSlot driverSlot = new TimeSlot(slotStart, slotEnd);
-
-                    System.out.print("Enter vehicle type (SEDAN / LUXURY_SEDAN / SUV / VAN): ");
-                    VehicleType vType = VehicleType.valueOf(scanner.nextLine().trim().toUpperCase());
-
-                    printLinkedList(system.findAvailableDrivers(driverSlot, vType));
-                    break;
-
-                case 10:
-                    // ask user if the ride is private or shared then read ride details
-                    System.out.print("Enter ride type (1 for Private, 2 for Shared): ");
-                    int rideType = Integer.parseInt(scanner.nextLine().trim());
-
-                    System.out.print("Enter pickup location: ");
-                    String pickupLocation = scanner.nextLine().trim();
-
-                    System.out.print("Enter dropoff location: ");
-                    String dropoffLocation = scanner.nextLine().trim();
-
-                    System.out.print("Enter pickup date and time (MM/DD/YYYY HH:MM): ");
-                    IDateTime pickupTime = DateTime.parse(scanner.nextLine().trim());
-
-                    System.out.print("Enter dropoff date and time (MM/DD/YYYY HH:MM): ");
-                    IDateTime dropoffTime = DateTime.parse(scanner.nextLine().trim());
-
-                    ITimeSlot rideSlot = new TimeSlot(pickupTime, dropoffTime);
-
-                    System.out.print("Enter driver ID: ");
-                    int driverId = Integer.parseInt(scanner.nextLine().trim());
-
-                    if (rideType == 1) {
-                        // read single rider ID and schedule a private ride
-                        System.out.print("Enter rider ID: ");
-                        int riderId = Integer.parseInt(scanner.nextLine().trim());
-
-                        int newRideId = system.schedulePrivateRide(pickupLocation, dropoffLocation, rideSlot, riderId, driverId);
-                        if (newRideId != -1) {
-                            System.out.println("Private ride added. Ride ID: " + newRideId);
-                        } else {
-                            System.out.println("Could not add private ride.");
-                        }
-                    } else if (rideType == 2) {
-                        // read number of riders and their IDs then schedule a shared ride
-                        System.out.print("Enter number of riders: ");
-                        int count = Integer.parseInt(scanner.nextLine().trim());
-
-                        int[] riderIds = new int[count];
-                        for (int i = 0; i < count; i++) {
-                            System.out.print("Enter rider " + (i + 1) + " ID: ");
-                            riderIds[i] = Integer.parseInt(scanner.nextLine().trim());
-                        }
-
-                        int newRideId = system.scheduleSharedRide(pickupLocation, dropoffLocation, rideSlot, riderIds, driverId);
-                        if (newRideId != -1) {
-                            System.out.println("Shared ride added. Ride ID: " + newRideId);
-                        } else {
-                            System.out.println("Could not add shared ride.");
-                        }
-                    } else {
-                        System.out.println("Invalid ride type.");
-                    }
-                    break;
-
-                case 11:
-                    // read ride ID and cancel the ride from the system
-                    System.out.print("Enter ride ID to cancel: ");
-                    int cancelRideId = Integer.parseInt(scanner.nextLine().trim());
-
-                    if (system.cancelRide(cancelRideId)) {
-                        System.out.println("Ride cancelled successfully.");
-                    } else {
-                        System.out.println("Ride not found.");
-                    }
-                    break;
-
-                case 12:
-                    // Remove a rider and cascade delete their rides
-                    int removeRiderId;
-                    while (true) {
-                        System.out.print("Enter rider ID to remove: ");
-                        try {
-                            removeRiderId = Integer.parseInt(scanner.nextLine().trim());
+                    case 5:
+                        // Show the schedule of a rider or a driver
+                        System.out.print("Enter 'rider' or 'driver': ");
+                        String type = scanner.nextLine().trim().toLowerCase();
+                        if (!type.equals("rider") && !type.equals("driver")) {
+                            System.out.println("Invalid type. Please enter 'rider' or 'driver'.");
                             break;
-                        } catch (NumberFormatException e) {
-                            System.out.println("ID must only contain numbers, try again.");
                         }
-                    }
-                    if (system.removeRider(removeRiderId)) {
-                        System.out.println("Rider with ID " + removeRiderId + " removed successfully.");
-                    } else {
-                        System.out.println("No rider found with ID " + removeRiderId + ".");
-                    }
-                    break;
-                case 0:
-                    System.out.println("Exiting the program.");
-                    break;
 
-                default:
-                    System.out.println("invalid choice, please try again");
+                        int id;
+                        while (true) // ID is only numbers
+                        {
+                            System.out.print("Enter ID: ");
+                            try {
+                                id = Integer.parseInt(scanner.nextLine().trim());
+                                break; // Exit loop if input is valid
+                            } catch (NumberFormatException e) {
+                                System.out.println("ID must only contain numbers, try again.");
+                            }
+                        }
+
+                        IPerson person;
+                        if (type.equals("rider")) {
+                            person = system.searchRiderById(id);
+                        } else {
+                            person = system.searchDriverById(id);
+                        }
+                        if (person == null)
+                            System.out.println("No " + type + " found with ID: " + id);
+                        else {
+                            printLinkedList(person.getSchedule().inOrder());
+                        }
+                        break;
+
+                    case 6:
+                        // Show the size and height of each index
+                        for (IndexName index : IndexName.values()) {
+                            int size = system.indexSize(index);
+                            int height = system.indexHeight(index);
+
+                            int minHeight = 0;
+                            int capacity = 0;
+                            while (capacity < size) {
+                                minHeight++;
+                                capacity = capacity * 2 + 1;
+                            }
+                            System.out.println(
+                                    index + "| Size: " + size + " | Height: " + height + " | Minimum Height: "
+                                            + minHeight);
+                        }
+                        break;
+
+                    case 7:
+                        // Add a rider
+                        int rId;
+                        while (true) // ID is only numbers
+                        {
+                            System.out.print("Enter rider ID: ");
+                            try {
+                                rId = Integer.parseInt(scanner.nextLine().trim());
+                                break; // Exit loop if input is valid
+                            } catch (NumberFormatException e) {
+                                System.out.println("ID must only contain numbers, try again.");
+                            }
+                        }
+
+                        System.out.print("Enter full name: ");
+                        String rName = scanner.nextLine().trim();
+
+                        System.out.print("Enter home city: ");
+                        String rCity = scanner.nextLine().trim();
+
+                        boolean riderAdded = false;
+                        while (!riderAdded) {
+                            System.out.print("Enter phone number (10 digits): ");
+                            String rPhone = scanner.nextLine().trim();
+                            System.out.print("Enter email: ");
+                            String rEmail = scanner.nextLine().trim();
+                            try {
+                                Rider newRider = new Rider(rId, rName, rEmail, rPhone, rCity);
+                                if (system.addRider(newRider)) {
+                                    System.out.println("Rider added successfully.");
+                                } else {
+                                    System.out
+                                            .println("Failed to add rider (a rider with the same ID already exists).");
+                                }
+                                riderAdded = true;
+                            } catch (IllegalArgumentException e) {
+                                System.out.println("Error: " + e.getMessage() + ". Please try again.");
+                            }
+                        }
+                        break;
+
+                    case 8:
+                        // get start and end date/time to search for rides in this range
+                        System.out.print("Enter start date and time (MM/DD/YYYY HH:MM): ");
+                        IDateTime startRange = DateTime.parse(scanner.nextLine().trim());
+
+                        System.out.print("Enter end date and time (MM/DD/YYYY HH:MM): ");
+                        IDateTime endRange = DateTime.parse(scanner.nextLine().trim());
+
+                        printLinkedList(system.searchRidesByPickupTimeRange(startRange, endRange));
+                        break;
+
+                    case 9:
+                        // read time slot and vehicle type to find available drivers
+                        System.out.print("Enter start date and time (MM/DD/YYYY HH:MM): ");
+                        IDateTime slotStart = DateTime.parse(scanner.nextLine().trim());
+
+                        System.out.print("Enter end date and time (MM/DD/YYYY HH:MM): ");
+                        IDateTime slotEnd = DateTime.parse(scanner.nextLine().trim());
+
+                        ITimeSlot driverSlot = new TimeSlot(slotStart, slotEnd);
+
+                        System.out.print("Enter vehicle type (SEDAN / LUXURY_SEDAN / SUV / VAN): ");
+                        VehicleType vType = VehicleType.valueOf(scanner.nextLine().trim().toUpperCase());
+
+                        printLinkedList(system.findAvailableDrivers(driverSlot, vType));
+                        break;
+
+                    case 10:
+                        // ask user if the ride is private or shared then read ride details
+                        System.out.print("Enter ride type (1 for Private, 2 for Shared): ");
+                        int rideType = Integer.parseInt(scanner.nextLine().trim());
+
+                        System.out.print("Enter pickup location: ");
+                        String pickupLocation = scanner.nextLine().trim();
+
+                        System.out.print("Enter dropoff location: ");
+                        String dropoffLocation = scanner.nextLine().trim();
+
+                        System.out.print("Enter pickup date and time (MM/DD/YYYY HH:MM): ");
+                        IDateTime pickupTime = DateTime.parse(scanner.nextLine().trim());
+
+                        System.out.print("Enter dropoff date and time (MM/DD/YYYY HH:MM): ");
+                        IDateTime dropoffTime = DateTime.parse(scanner.nextLine().trim());
+
+                        ITimeSlot rideSlot = new TimeSlot(pickupTime, dropoffTime);
+
+                        System.out.print("Enter driver ID: ");
+                        int driverId = Integer.parseInt(scanner.nextLine().trim());
+
+                        if (rideType == 1) {
+                            // read single rider ID and schedule a private ride
+                            System.out.print("Enter rider ID: ");
+                            int riderId = Integer.parseInt(scanner.nextLine().trim());
+
+                            int newRideId = system.schedulePrivateRide(pickupLocation, dropoffLocation, rideSlot,
+                                    riderId,
+                                    driverId);
+                            if (newRideId != -1) {
+                                System.out.println("Private ride added. Ride ID: " + newRideId);
+                            } else {
+                                System.out.println("Could not add private ride.");
+                            }
+                        } else if (rideType == 2) {
+                            // read number of riders and their IDs then schedule a shared ride
+                            System.out.print("Enter number of riders: ");
+                            int count = Integer.parseInt(scanner.nextLine().trim());
+
+                            int[] riderIds = new int[count];
+                            for (int i = 0; i < count; i++) {
+                                System.out.print("Enter rider " + (i + 1) + " ID: ");
+                                riderIds[i] = Integer.parseInt(scanner.nextLine().trim());
+                            }
+
+                            int newRideId = system.scheduleSharedRide(pickupLocation, dropoffLocation, rideSlot,
+                                    riderIds,
+                                    driverId);
+                            if (newRideId != -1) {
+                                System.out.println("Shared ride added. Ride ID: " + newRideId);
+                            } else {
+                                System.out.println("Could not add shared ride.");
+                            }
+                        } else {
+                            System.out.println("Invalid ride type.");
+                        }
+                        break;
+
+                    case 11:
+                        // read ride ID and cancel the ride from the system
+                        System.out.print("Enter ride ID to cancel: ");
+                        int cancelRideId = Integer.parseInt(scanner.nextLine().trim());
+
+                        if (system.cancelRide(cancelRideId)) {
+                            System.out.println("Ride cancelled successfully.");
+                        } else {
+                            System.out.println("Ride not found.");
+                        }
+                        break;
+
+                    case 12:
+                        // Remove a rider and cascade delete their rides
+                        int removeRiderId;
+                        while (true) {
+                            System.out.print("Enter rider ID to remove: ");
+                            try {
+                                removeRiderId = Integer.parseInt(scanner.nextLine().trim());
+                                break;
+                            } catch (NumberFormatException e) {
+                                System.out.println("ID must only contain numbers, try again.");
+                            }
+                        }
+                        if (system.removeRider(removeRiderId)) {
+                            System.out.println("Rider with ID " + removeRiderId + " removed successfully.");
+                        } else {
+                            System.out.println("No rider found with ID " + removeRiderId + ".");
+                        }
+                        break;
+                    case 0:
+                        // Exit the program
+                        System.out.println("Exiting the program.");
+                        break;
+
+                    default:
+                        System.out.println("invalid choice, please try again");
+                }
+            } catch (Exception e) {
+                System.out.println("Invalid input, try again.");
             }
         }
     }
