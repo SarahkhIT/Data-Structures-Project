@@ -1,14 +1,14 @@
 public abstract class Ride implements IRide, Comparable<IRide> {
     
+    // counter to generate unique ride IDs starting from 1
     private static int counter = 1;
     private int rideId;
     private String pickupLocation;
     private String dropoffLocation;
-    private IDateTime pickupTime;
-    private IDateTime dropoffTime;
+    private ITimeSlot timeSlot;
     private IDriver driver;
 
-    // constructor to initialize ride attributes and generate unique id
+    // constructor to initialize ride details 
     public Ride(String pickupLocation, String dropoffLocation, ITimeSlot timeSlot) {
         this.rideId = counter++;
         this.pickupLocation = pickupLocation;
@@ -37,20 +37,42 @@ public abstract class Ride implements IRide, Comparable<IRide> {
         this.dropoffLocation = dropoffLocation;
     }
 
+    // return start time from the timeSlot 
     public IDateTime getPickupTime() {
-        return pickupTime;
+        if (timeSlot != null) {
+            return timeSlot.getStart();
+        }
+        return null;
     }
 
+    // update start time by creating a new timeSlot
     public void setPickupTime(IDateTime pickupTime) {
-        this.pickupTime = pickupTime;
+        if (this.timeSlot != null) {
+            this.timeSlot = new TimeSlot(pickupTime, this.timeSlot.getEnd());
+        }
     }
 
+    // return end time from the timeSlot 
     public IDateTime getDropoffTime() {
-        return dropoffTime;
+        if (timeSlot != null) {
+            return timeSlot.getEnd();
+        }
+        return null;
     }
 
+    // update end time by creating a new timeSlot
     public void setDropoffTime(IDateTime dropoffTime) {
-        this.dropoffTime = dropoffTime;
+        if (this.timeSlot != null) {
+            this.timeSlot = new TimeSlot(this.timeSlot.getStart(), dropoffTime);
+        }
+    }
+
+    public ITimeSlot getTimeSlot() {
+        return timeSlot;
+    }
+
+    public void setTimeSlot(ITimeSlot timeSlot) {
+        this.timeSlot = timeSlot;
     }
 
     public IDriver getDriver() {
@@ -61,10 +83,10 @@ public abstract class Ride implements IRide, Comparable<IRide> {
         this.driver = driver;
     }
 
-    // abstract method to check if a rider participates in this ride
+    // to check if rider exists
     public abstract boolean hasRider(int riderId);
 
-    // compare rides alphabetically by pickup location, then by id
+    // compare rides alphabetically by pickup location, break ties using ride ID
     public int compareTo(IRide other) {
         int result = this.pickupLocation.compareTo(other.getPickupLocation());
         if (result != 0) {
