@@ -208,38 +208,98 @@ public class Main {
                     break;
 
 // Lena cases 8-11
-                case 8:
-                    // List all rides alphabetically by pickup location
-                    printLinkedList(system.getAllRidesAlphabetically());
+               case 8:
+                    // get start and end date/time to search for rides in this range
+                    System.out.print("Enter start date and time (MM/DD/YYYY HH:MM): ");
+                    IDateTime startRange = DateTime.parse(scanner.nextLine().trim());
+
+                    System.out.print("Enter end date and time (MM/DD/YYYY HH:MM): ");
+                    IDateTime endRange = DateTime.parse(scanner.nextLine().trim());
+
+                    printLinkedList(system.searchRidesByPickupTimeRange(startRange, endRange));
                     break;
 
                 case 9:
-                    // Search for rides by pickup location
-                    System.out.print("Enter pickup location: ");
-                    String pLoc = scanner.nextLine().trim();
-                    printLinkedList(system.searchRidesByPickupLocation(pLoc));
+                    // read time slot and vehicle type to find available drivers
+                    System.out.print("Enter start date and time (MM/DD/YYYY HH:MM): ");
+                    IDateTime slotStart = DateTime.parse(scanner.nextLine().trim());
+
+                    System.out.print("Enter end date and time (MM/DD/YYYY HH:MM): ");
+                    IDateTime slotEnd = DateTime.parse(scanner.nextLine().trim());
+
+                    ITimeSlot driverSlot = new TimeSlot(slotStart, slotEnd);
+
+                    System.out.print("Enter vehicle type (SEDAN / LUXURY_SEDAN / SUV / VAN): ");
+                    VehicleType vType = VehicleType.valueOf(scanner.nextLine().trim().toUpperCase());
+
+                    printLinkedList(system.findAvailableDrivers(driverSlot, vType));
                     break;
-                    
+
                 case 10:
-                    // Search for rides by rider name
-                    System.out.print("Enter rider name: ");
-                    String searchRiderName = scanner.nextLine().trim();
-                    printLinkedList(system.searchRidesByRiderName(searchRiderName));
+                    // ask user if the ride is private or shared then read ride details
+                    System.out.print("Enter ride type (1 for Private, 2 for Shared): ");
+                    int rideType = Integer.parseInt(scanner.nextLine().trim());
+
+                    System.out.print("Enter pickup location: ");
+                    String pickupLocation = scanner.nextLine().trim();
+
+                    System.out.print("Enter dropoff location: ");
+                    String dropoffLocation = scanner.nextLine().trim();
+
+                    System.out.print("Enter pickup date and time (MM/DD/YYYY HH:MM): ");
+                    IDateTime pickupTime = DateTime.parse(scanner.nextLine().trim());
+
+                    System.out.print("Enter dropoff date and time (MM/DD/YYYY HH:MM): ");
+                    IDateTime dropoffTime = DateTime.parse(scanner.nextLine().trim());
+
+                    ITimeSlot rideSlot = new TimeSlot(pickupTime, dropoffTime);
+
+                    System.out.print("Enter driver ID: ");
+                    int driverId = Integer.parseInt(scanner.nextLine().trim());
+
+                    if (rideType == 1) {
+                        // read single rider ID and schedule a private ride
+                        System.out.print("Enter rider ID: ");
+                        int riderId = Integer.parseInt(scanner.nextLine().trim());
+
+                        int newRideId = system.schedulePrivateRide(pickupLocation, dropoffLocation, rideSlot, riderId, driverId);
+                        if (newRideId != -1) {
+                            System.out.println("Private ride added. Ride ID: " + newRideId);
+                        } else {
+                            System.out.println("Could not add private ride.");
+                        }
+                    } else if (rideType == 2) {
+                        // read number of riders and their IDs then schedule a shared ride
+                        System.out.print("Enter number of riders: ");
+                        int count = Integer.parseInt(scanner.nextLine().trim());
+
+                        int[] riderIds = new int[count];
+                        for (int i = 0; i < count; i++) {
+                            System.out.print("Enter rider " + (i + 1) + " ID: ");
+                            riderIds[i] = Integer.parseInt(scanner.nextLine().trim());
+                        }
+
+                        int newRideId = system.scheduleSharedRide(pickupLocation, dropoffLocation, rideSlot, riderIds, driverId);
+                        if (newRideId != -1) {
+                            System.out.println("Shared ride added. Ride ID: " + newRideId);
+                        } else {
+                            System.out.println("Could not add shared ride.");
+                        }
+                    } else {
+                        System.out.println("Invalid ride type.");
+                    }
                     break;
 
                 case 11:
-                   // List the participants of a shared ride by ride ID
-                    int sRideId;
-                    while (true) {
-                        System.out.print("Enter shared ride ID: ");
-                        try {
-                            sRideId = Integer.parseInt(scanner.nextLine().trim());
-                            break;
-                        } catch (NumberFormatException e) {
-                            System.out.println("ID must only contain numbers, try again.");
-                        }
+                    // read ride ID and cancel the ride from the system
+                    System.out.print("Enter ride ID to cancel: ");
+                    int cancelRideId = Integer.parseInt(scanner.nextLine().trim());
+
+                    if (system.cancelRide(cancelRideId)) {
+                        System.out.println("Ride cancelled successfully.");
+                    } else {
+                        System.out.println("Ride not found.");
                     }
-                    printLinkedList(system.getSharedRideParticipants(sRideId));
                     break;
 
                 case 12:
