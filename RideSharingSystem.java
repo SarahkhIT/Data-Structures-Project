@@ -79,7 +79,7 @@ public class RideSharingSystem implements IRideSharingSystem {
                 if (ride instanceof ISharedRide) {
                     ISharedRide shared = (ISharedRide) ride;
                     shared.removeParticipantById(riderId);
-                    if (shared.isEmpty()) //this rider is the last rider left (deletd) so the ride disappears
+                    if (shared.isEmpty()) //this rider is the last rider left so the ride disappears
                         deleteRide(shared);
                 } else {
                     deleteRide(ride); //private ride
@@ -122,12 +122,9 @@ public class RideSharingSystem implements IRideSharingSystem {
         return true;
     }
  
-    // The rider and driver must exist and the time slot must not conflict with
-    // either schedule (checked with getSchedule().findKey). Returns the new
-    // ride ID, or -1 if any check fails (in which case nothing changes).
-    @Override
-    public int schedulePrivateRide(String pickupLocation, String dropoffLocation,
-                                   ITimeSlot timeSlot, int riderId, int driverId) {
+    //The rider and driver must exist and the time slot must not conflict with either schedule (checked with getSchedule().findKey)
+    //Returns the new ride ID, or -1 if any check fails (in which case nothing changes)
+    public int schedulePrivateRide(String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, int riderId, int driverId) {
         if (pickupLocation == null || dropoffLocation == null || timeSlot == null)
             return -1;
         if (!ridersById.findKey(riderId))
@@ -137,13 +134,12 @@ public class RideSharingSystem implements IRideSharingSystem {
             return -1;
         IDriver driver = driversById.retrieve();
  
-        // One search per schedule: a match means an overlapping ride
+        //One search per schedule if we find a match that means an overlapping ride exists
         if (rider.getSchedule().findKey(timeSlot) || driver.getSchedule().findKey(timeSlot))
             return -1;
  
-        // All checks passed: the ID is taken only now, so a failure never uses one up
-        IRide ride = new PrivateRide(nextRideId, pickupLocation, dropoffLocation,
-                                     timeSlot, rider, driver);
+        //All checks passed, the rideID is assigned now
+        IRide ride = new PrivateRide(nextRideId, pickupLocation, dropoffLocation, timeSlot, rider, driver);
         nextRideId++;
  
         storeRide(ride);
@@ -151,10 +147,9 @@ public class RideSharingSystem implements IRideSharingSystem {
         return ride.getRideId();
     }
  
-    // Same rules for every rider; riderIds must hold at least two IDs and no
-    // duplicates. If any check fails nothing changes and -1 is returned.
-    public int scheduleSharedRide(String pickupLocation, String dropoffLocation,
-                                  ITimeSlot timeSlot, int[] riderIds, int driverId) {
+    //Same rules for every rider; riderIds must hold at least two IDs and no duplicates 
+    //If any check fails nothing changes and -1 is returned.
+    public int scheduleSharedRide(String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, int[] riderIds, int driverId) {
         if (pickupLocation == null || dropoffLocation == null || timeSlot == null
                 || riderIds == null || riderIds.length < 2)
             return -1;
@@ -164,23 +159,22 @@ public class RideSharingSystem implements IRideSharingSystem {
         if (driver.getSchedule().findKey(timeSlot))
             return -1;
  
-        // Check every rider before changing anything. A temporary BST detects
-        // duplicate IDs: insert returns false if the ID is already in it.
+        //Check every rider before changing anything
+        //A temporary BST detects duplicate IDs, insert returns false if the ID is already in it
         IBST<Integer, Boolean> seen = new BST<Integer, Boolean>();
         IRider[] riders = new IRider[riderIds.length];
         for (int i = 0; i < riderIds.length; i++) {
             if (!seen.insert(riderIds[i], true))
-                return -1; // duplicate rider ID
+                return -1; //duplicate rider ID
             if (!ridersById.findKey(riderIds[i]))
-                return -1; // unknown rider
+                return -1; //unknown rider
             riders[i] = ridersById.retrieve();
             if (riders[i].getSchedule().findKey(timeSlot))
-                return -1; // rider has an overlapping ride
+                return -1; //rider has an overlapping ride
         }
  
         // All checks passed
-        ISharedRide ride = new SharedRide(nextRideId, pickupLocation, dropoffLocation,
-                                          timeSlot, driver);
+        ISharedRide ride = new SharedRide(nextRideId, pickupLocation, dropoffLocation, timeSlot, driver);
         nextRideId++;
  
         for (int i = 0; i < riders.length; i++) {
@@ -191,11 +185,8 @@ public class RideSharingSystem implements IRideSharingSystem {
         return ride.getRideId();
     }
  
-    // Rides with from <= pickup date/time <= to, sorted by pickup date/time,
-    // then ride ID. The pickup-time index is range searched (O(h + k) for the
-    // k distinct pickup times in range), then each inner BST, already sorted
-    // by ride ID, is appended in order.
-    @Override
+    //Rides from <= pickup date/time <= to, sorted by pickup date/time, then ride ID
+    //The pickup-time index is range searched, then each inner BST, already sorted by ride ID, is appended in order.
     public LinkedList<IRide> searchRidesByPickupTimeRange(IDateTime from, IDateTime to) {
         LinkedList<IRide> result = new LinkedList<IRide>();
         if (from == null || to == null)
@@ -215,11 +206,8 @@ public class RideSharingSystem implements IRideSharingSystem {
         return result;
     }
  
-    // Drivers of the vehicle type with no ride overlapping the time slot,
-    // sorted by ID. The inner BST of that vehicle type is traversed in order
-    // (so no sorting is needed) and each driver is tested with one search of
-    // their schedule.
-    @Override
+    //Drivers of the vehicle type with no ride overlapping the time slot, sorted by ID 
+    //The inner BST of that vehicle type is traversed in order and each driver is tested with one search of their schedule
     public LinkedList<IDriver> findAvailableDrivers(ITimeSlot timeSlot, VehicleType vehicleType) {
         LinkedList<IDriver> result = new LinkedList<IDriver>();
         if (timeSlot == null || vehicleType == null || !driversByVehicleType.findKey(vehicleType))
@@ -232,7 +220,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         drivers.findFirst();
         while (true) {
             IDriver driver = drivers.retrieve();
-            if (!driver.getSchedule().findKey(timeSlot)) // no overlapping ride
+            if (!driver.getSchedule().findKey(timeSlot)) //no overlapping ride
                 result.insert(driver);
             if (drivers.last())
                 break;
@@ -241,10 +229,8 @@ public class RideSharingSystem implements IRideSharingSystem {
         return result;
     }
  
-    // ----------------------------------------------------------------- helpers
- 
-    // Adds a new ride to the ride indexes and to its driver's schedule.
-    // The riders' schedules are updated by the caller.
+    //Adds a new ride to the ride indexes and to its driver's schedule
+    //The riders' schedules are updated by the caller
     private void storeRide(IRide ride) {
         int id = ride.getRideId();
         ridesById.insert(id, ride);
@@ -253,8 +239,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         ride.getDriver().getSchedule().insert(ride.getTimeSlot(), ride);
     }
  
-    // Deletes a ride from every index and from the schedules of its driver and
-    // riders. (cancelRide can use this too, after finding the ride by ID.)
+    //Deletes a ride from every index and from the schedules of its driver and riders
     private void deleteRide(IRide ride) {
         int id = ride.getRideId();
         ITimeSlot slot = ride.getTimeSlot();
@@ -280,7 +265,7 @@ public class RideSharingSystem implements IRideSharingSystem {
         }
     }
  
-    // Appends every element of source, in order, to the end of destination.
+    //Appends every element of source, in order, to the end of destination
     private <E> void appendAll(LinkedList<E> destination, LinkedList<E> source) {
         if (source.empty())
             return;
@@ -292,8 +277,6 @@ public class RideSharingSystem implements IRideSharingSystem {
             source.findNext();
         }
     }
-
-
 
     public LinkedList<IRider> getAllRiders()
     {
