@@ -1,6 +1,6 @@
 public class PrivateRide extends Ride implements IPrivateRide {
     
-    // private ride has only one rider
+    // private ride has only one rider 
     private final IRider rider;
 
     public PrivateRide(int rideId, String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, IRider rider, IDriver driver) {
